@@ -910,10 +910,10 @@
   // Each list starts collapsed every time the page opens (only its name and
   // count show) and opens on its own with Show. Hiding amounts with the eye
   // (lib/privacy.js) folds them all away again.
-  const opened = { month: false, all: false };
+  const opened = { month: false, all: false, schedule: false };
 
   function applyCollapsed() {
-    for (const [key, body, toggle] of [['month', 'monthBody', 'monthToggle'], ['all', 'allBody', 'allToggle']]) {
+    for (const [key, body, toggle] of [['month', 'monthBody', 'monthToggle'], ['all', 'allBody', 'allToggle'], ['schedule', 'scheduleBody', 'scheduleToggle']]) {
       $(body).hidden = !opened[key];
       $(toggle).setAttribute('aria-expanded', String(opened[key]));
       $(toggle).querySelector('.section-action').textContent = opened[key] ? 'Hide' : 'Show';
@@ -922,6 +922,107 @@
 
   $('monthToggle').addEventListener('click', () => { opened.month = !opened.month; applyCollapsed(); });
   $('allToggle').addEventListener('click', () => { opened.all = !opened.all; applyCollapsed(); });
+  $('scheduleToggle').addEventListener('click', () => { opened.schedule = !opened.schedule; render(); });
+
+  // ---- Upcoming schedule -----------------------------------------------------
+  // Bills and loans by month, as dated tiles like the borrower page: anything
+  // overdue first, then this month and the months after.
+  let scheduleMonths = 6;
+  let scheduleShow = 'unpaid';
+
+  function dueDateIn(month, dueDay) {
+    const [y, m] = month.split('-').map(Number);
+    const last = new Date(y, m, 0).getDate();
+    return new Date(y, m - 1, Math.min(dueDay || last, last));
+  }
+
+  function scheduleTile(t) {
+    const loan = t.loan;
+    const due = dueDateIn(t.month, t.dueDay);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const days = Math.round((due - today) / 864e5);
+    const when = t.paid ? 'Paid'
+      : !t.dueDay ? `Any day in ${monthLabel(t.month, true).split(' ')[0]}`
+      : days < 0 ? `${-days} day${days === -1 ? '' : 's'} overdue`
+      : days === 0 ? 'Due today' : `Due in ${days} day${days === 1 ? '' : 's'}`;
+    const status = t.paid ? 'paid' : days < 0 && t.dueDay ? 'overdue' : t.status === 'overdue' ? 'overdue' : days <= 7 ? 'due-soon' : 'upcoming';
+    const label = { paid: 'Paid', overdue: 'Overdue', 'due-soon': 'Due soon', upcoming: 'Upcoming' }[status];
+    const detail = t.variable ? (t.estimated ? 'Varies · estimate' : 'Varies') : `Term ${t.termNo} of ${loan.terms}`;
+    const now = thisMonth();
+    const canPay = !t.paid && t.month <= now;
+    const pay = canPay ? el('button', {
+      type: 'button', className: 'linkish tile-pay', textContent: 'Mark paid',
+      onclick: () => (t.variable ? payVariable(loan, t.month, t.amount)
+        : payFixed(loan, t.cover || 1, t.termNo - (t.cover || 1) + 1, t.month < now ? t.month : now, t.month < now)),
+    }) : '';
+    const tile = el('article', { className: `pay-tile is-${status}` }, [
+      el('div', { className: 'pay-date' }, [
+        el('span', { className: 'pay-date-mon', textContent: due.toLocaleDateString(undefined, { month: 'short' }) }),
+        el('span', { className: 'pay-date-day', textContent: t.dueDay ? String(due.getDate()) : '—' }),
+        el('span', { className: 'pay-date-wd', textContent: t.dueDay ? due.toLocaleDateString(undefined, { weekday: 'short' }) : 'any' }),
+      ]),
+      el('div', { className: 'pay-info' }, [
+        el('div', { className: 'pay-loan' }, [document.createTextNode(loan.name), subTag(loan)]),
+        el('div', { className: 'sub pay-due', textContent: when }),
+        el('div', { className: 'sub', textContent: [detail, loan.lender].filter(Boolean).join(' · ') }),
+      ]),
+      el('div', { className: 'pay-side' }, [
+        el('div', { className: 'pay-amt', textContent: t.amount === null ? 'Varies' : `${t.estimated ? '~' : ''}${money(t.amount)}` }),
+        el('span', { className: `badge ${status}`, textContent: label }),
+        pay,
+      ]),
+    ]);
+    tile.title = due.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    return tile;
+  }
+
+  function renderSchedule() {
+    const now = thisMonth();
+    const todayDay = new Date().getDate();
+    const groups = [];
+    // Overdue from earlier months: one tile per month still owed.
+    const earlier = [];
+    for (const e of Loans.unpaidBefore(state, now, now)) {
+      const s = Loans.isVariable(e.loan) ? null : Loans.summary(e.loan, state.payments, now);
+      e.months.forEach((m, k) => earlier.push({
+        loan: e.loan, month: m, dueDay: e.loan.dueDay, variable: Loans.isVariable(e.loan), paid: false, status: 'overdue',
+        amount: Loans.isVariable(e.loan) ? Loans.variableSummary(e.loan, state.payments, now).guess : e.loan.termAmount,
+        estimated: Loans.isVariable(e.loan), termNo: s ? s.termsPaid + 1 + k : null, cover: s ? k + 1 : 1,
+      }));
+    }
+    if (earlier.length) groups.push({ title: 'Overdue from earlier months', items: earlier });
+    let total = earlier.length;
+    for (let k = 0; k < scheduleMonths; k++) {
+      const m = Loans.addMonths(now, k);
+      const items = Loans.monthItems(state, m, now, todayDay)
+        .filter((i) => scheduleShow === 'all' || !i.paid)
+        .sort((a, b) => (a.dueDay || 32) - (b.dueDay || 32) || a.loan.name.localeCompare(b.loan.name));
+      total += items.filter((i) => !i.paid).length;
+      if (items.length) groups.push({ title: monthLabel(m), items });
+    }
+    $('scheduleCount').textContent = `(${total} to pay)`;
+    for (const c of $('scheduleFilter').children) c.classList.toggle('active', c.dataset.show === scheduleShow);
+    if (!opened.schedule) return;
+    $('scheduleMonths').replaceChildren(...groups.map((g) => {
+      const left = g.items.filter((i) => !i.paid);
+      const sum = left.reduce((t, i) => t + (i.amount || 0), 0);
+      const est = left.some((i) => i.estimated);
+      return el('section', { className: 'pay-group' }, [
+        el('div', { className: 'pay-group-head' }, [
+          el('h3', { textContent: g.title }),
+          el('span', { className: `pay-group-left${left.length ? '' : ' done'}`, textContent: left.length ? `${est ? '~' : ''}${money(sum)} left` : 'All paid' }),
+        ]),
+        el('div', { className: 'pay-grid' }, g.items.map(scheduleTile)),
+      ]);
+    }));
+    $('scheduleEmpty').hidden = groups.length > 0;
+    $('scheduleEmpty').textContent = scheduleShow === 'unpaid' ? `Nothing to pay in the next ${scheduleMonths} months.` : `Nothing scheduled in the next ${scheduleMonths} months.`;
+    $('scheduleMore').textContent = `Show ${scheduleMonths >= 12 ? 'the next 6' : '6 more'} months`;
+    $('scheduleMore').hidden = scheduleMonths >= 24;
+  }
+
+  for (const c of $('scheduleFilter').children) c.addEventListener('click', () => { scheduleShow = c.dataset.show; render(); });
+  $('scheduleMore').addEventListener('click', () => { scheduleMonths += 6; render(); });
 
   // ---- Compact rows ----------------------------------------------------------
   // Each expense shows as one line (icon, name, what's due, status, Pay, ⋯).
@@ -1101,6 +1202,7 @@
     $('allStats').hidden = byMonth;
     $('allCard').hidden = byMonth;
     if (byMonth) renderMonth();
+    renderSchedule();
     applyCollapsed();
   }
 
@@ -1284,7 +1386,7 @@
   // Another tab, or a sync from another device, changed the data.
   // Amounts shown or hidden (the eye button in the header).
   window.addEventListener('balance:amounts', () => {
-    if (window.BalancePrivacy && window.BalancePrivacy.hidden) { opened.month = false; opened.all = false; }
+    if (window.BalancePrivacy && window.BalancePrivacy.hidden) { opened.month = false; opened.all = false; opened.schedule = false; }
     render();
   });
 

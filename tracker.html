@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com">
   <title>Spending</title>
-  <script src="lib/update.js?v=f94269a185"></script>
-  <script src="lib/theme.js?v=f94269a185"></script>
-  <script src="lib/privacy.js?v=f94269a185"></script>
-  <script src="lib/minibar.js?v=f94269a185"></script>
-  <script src="lib/motion.js?v=f94269a185"></script>
-  <link rel="stylesheet" href="style.css?v=f94269a185">
-  <link rel="stylesheet" href="lending.css?v=f94269a185">
-  <link rel="stylesheet" href="theme.css?v=f94269a185">
+  <script src="lib/update.js?v=0c23f987b1"></script>
+  <script src="lib/theme.js?v=0c23f987b1"></script>
+  <script src="lib/privacy.js?v=0c23f987b1"></script>
+  <script src="lib/minibar.js?v=0c23f987b1"></script>
+  <script src="lib/motion.js?v=0c23f987b1"></script>
+  <link rel="stylesheet" href="style.css?v=0c23f987b1">
+  <link rel="stylesheet" href="lending.css?v=0c23f987b1">
+  <link rel="stylesheet" href="theme.css?v=0c23f987b1">
 </head>
 <body>
   <header class="topbar">
@@ -175,17 +175,36 @@
       </div>
     </section>
 
+    <section class="card" id="scheduleCard">
+      <div class="list-head">
+        <button type="button" class="section-toggle" id="scheduleToggle" aria-expanded="false" aria-controls="scheduleBody">
+          <h2>Upcoming schedule</h2>
+          <span class="section-count" id="scheduleCount"></span>
+          <span class="section-action">Show</span>
+        </button>
+      </div>
+      <div id="scheduleBody" class="section-body" hidden>
+        <div class="chips" id="scheduleFilter" role="group" aria-label="Show">
+          <button type="button" data-show="unpaid" class="chip active">Unpaid</button>
+          <button type="button" data-show="all" class="chip">All</button>
+        </div>
+        <div id="scheduleMonths" class="schedule-months"></div>
+        <p id="scheduleEmpty" class="empty" hidden></p>
+        <button type="button" class="show-more" id="scheduleMore">Show 6 more months</button>
+      </div>
+    </section>
+
     <p class="hint tracker-foot">Fixed-amount expenses: each payment records the month you paid and how many months (terms) it covered, so paying several at once is counted correctly. Expenses that vary: record the actual amount for each month.</p>
   </main>
 
   <p id="undoBar" class="save-status" role="status" aria-live="polite"></p>
 
-  <script src="lib/icons.js?v=f94269a185"></script>
-  <script src="lib/loans.js?v=f94269a185"></script>
-  <script src="tracker.js?v=f94269a185"></script>
-  <script src="lib/core.js?v=f94269a185"></script>
-  <script src="lib/merge.js?v=f94269a185"></script>
-  <script src="lib/account.js?v=f94269a185"></script>
-  <script src="lib/sync.js?v=f94269a185"></script>
+  <script src="lib/icons.js?v=0c23f987b1"></script>
+  <script src="lib/loans.js?v=0c23f987b1"></script>
+  <script src="tracker.js?v=0c23f987b1"></script>
+  <script src="lib/core.js?v=0c23f987b1"></script>
+  <script src="lib/merge.js?v=0c23f987b1"></script>
+  <script src="lib/account.js?v=0c23f987b1"></script>
+  <script src="lib/sync.js?v=0c23f987b1"></script>
 </body>
 </html>
