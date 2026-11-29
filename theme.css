@@ -509,29 +509,29 @@ button { min-height: 38px; }
    Short and gentle: things you open slide in, menus pop, the page's cards rise
    in once as it opens, buttons press in, colours fade on theme changes. All of
    it is off when the device asks for reduced motion. */
-@keyframes motion-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes motion-slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@keyframes motion-pop { from { opacity: 0; transform: scale(0.94) translateY(-4px); } to { opacity: 1; transform: none; } }
-@keyframes motion-open { from { opacity: 0.4; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes motion-rise { from { opacity: 0; transform: translateY(22px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes motion-slide { from { opacity: 0; transform: translateY(-14px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes motion-pop { from { opacity: 0; transform: scale(0.85) translateY(-6px); } 70% { transform: scale(1.02); } to { opacity: 1; transform: none; } }
+@keyframes motion-open { from { opacity: 0.3; transform: scale(0.96); } 60% { transform: scale(1.01); } to { opacity: 1; transform: none; } }
 
 /* The page's cards, once, as it opens: one after another. */
 html.motion-enter main > .card, html.motion-enter main > section, html.motion-enter .stats > .stat,
-html.motion-enter .hero-tiles > .hero-tile, html.motion-enter #mainView > section { animation: motion-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-html.motion-enter main > :nth-child(2), html.motion-enter .stats > :nth-child(2), html.motion-enter #mainView > :nth-child(2) { animation-delay: 0.04s; }
-html.motion-enter main > :nth-child(3), html.motion-enter .stats > :nth-child(3), html.motion-enter #mainView > :nth-child(3) { animation-delay: 0.08s; }
-html.motion-enter main > :nth-child(4), html.motion-enter .stats > :nth-child(4), html.motion-enter #mainView > :nth-child(4) { animation-delay: 0.12s; }
-html.motion-enter main > :nth-child(5), html.motion-enter .stats > :nth-child(5), html.motion-enter #mainView > :nth-child(5) { animation-delay: 0.16s; }
-html.motion-enter main > :nth-child(n+6), html.motion-enter #mainView > :nth-child(n+6) { animation-delay: 0.2s; }
+html.motion-enter .hero-tiles > .hero-tile, html.motion-enter #mainView > section { animation: motion-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html.motion-enter main > :nth-child(2), html.motion-enter .stats > :nth-child(2), html.motion-enter #mainView > :nth-child(2) { animation-delay: 0.07s; }
+html.motion-enter main > :nth-child(3), html.motion-enter .stats > :nth-child(3), html.motion-enter #mainView > :nth-child(3) { animation-delay: 0.14s; }
+html.motion-enter main > :nth-child(4), html.motion-enter .stats > :nth-child(4), html.motion-enter #mainView > :nth-child(4) { animation-delay: 0.21s; }
+html.motion-enter main > :nth-child(5), html.motion-enter .stats > :nth-child(5), html.motion-enter #mainView > :nth-child(5) { animation-delay: 0.28s; }
+html.motion-enter main > :nth-child(n+6), html.motion-enter #mainView > :nth-child(n+6) { animation-delay: 0.35s; }
 
 /* Revealed sections and panels slide in; menus pop; the card you opened settles in. */
-.motion-in { animation: motion-slide 0.22s ease-out both; }
-.motion-pop { animation: motion-pop 0.16s ease-out both; transform-origin: top right; }
-.motion-open { animation: motion-open 0.24s ease-out both; }
+.motion-in { animation: motion-slide 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.motion-pop { animation: motion-pop 0.26s ease-out both; transform-origin: top right; }
+.motion-open { animation: motion-open 0.36s ease-out both; }
 
 /* Press feedback, and a little lift on hover where there's a mouse. */
 button, .chip, .filter-tag, .expense-row, .loan-row-head, a.linkish { transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease; }
-button:active:not(:disabled), .chip:active, .filter-tag:active { transform: scale(0.96); }
-.expense-row:active, .loan-row-head:active { transform: scale(0.99); }
+button:active:not(:disabled), .chip:active, .filter-tag:active { transform: scale(0.93); }
+.expense-row:active, .loan-row-head:active, .pay-tile:active { transform: scale(0.97); }
 @media (hover: hover) {
   .expense-row:hover, .bill-item:hover, .loan-row:hover { transform: translateY(-1px); }
   .bill-item, .loan-row { transition: transform 0.15s ease, border-color 0.2s ease; }
@@ -540,7 +540,10 @@ button:active:not(:disabled), .chip:active, .filter-tag:active { transform: scal
 .type-toggle button, .seg button, .topbar nav a, .theme-switch button { transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.12s ease; }
 
 /* Bars grow to their new length. */
-.progress-fill, .progress > div, .budget-bar > div, .bar > div { transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.progress-fill, .progress > div, .budget-bar > div, .bar > div { transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Bars also fill up from empty when they first appear. */
+@keyframes motion-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+html.motion-enter .progress-fill, html.motion-enter .budget-bar > div, .motion-in .progress-fill, .motion-in .bar > div { transform-origin: left; animation: motion-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
 
 /* Pop-up messages slide up as they appear. */
 .save-status:not(:empty):not(.is-faded) { animation: motion-rise 0.24s ease-out both; }
@@ -551,3 +554,11 @@ html.motion-theme, html.motion-theme * { transition: background-color 0.35s ease
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* When a section opens, its rows and tiles cascade in one after another. */
+.motion-in > .tracker-list > *, .motion-in .bill-list > *, .motion-in .pay-grid > *, .motion-in .loan-list > * { animation: motion-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.motion-in .tracker-list > :nth-child(2), .motion-in .bill-list > :nth-child(2), .motion-in .pay-grid > :nth-child(2), .motion-in .loan-list > :nth-child(2) { animation-delay: 0.05s; }
+.motion-in .tracker-list > :nth-child(3), .motion-in .bill-list > :nth-child(3), .motion-in .pay-grid > :nth-child(3), .motion-in .loan-list > :nth-child(3) { animation-delay: 0.1s; }
+.motion-in .tracker-list > :nth-child(4), .motion-in .bill-list > :nth-child(4), .motion-in .pay-grid > :nth-child(4), .motion-in .loan-list > :nth-child(4) { animation-delay: 0.15s; }
+.motion-in .tracker-list > :nth-child(n+5), .motion-in .bill-list > :nth-child(n+5), .motion-in .pay-grid > :nth-child(n+5), .motion-in .loan-list > :nth-child(n+5) { animation-delay: 0.2s; }
+@media (prefers-reduced-motion: reduce) { .motion-in * { animation: none !important; } }
