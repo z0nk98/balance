@@ -504,3 +504,50 @@ button { min-height: 38px; }
 .loan h3, .tracker-head h3 { font-size: var(--fs-md); }
 /* Section titles are always text-coloured, whichever page they're on. */
 .section-toggle, .section-toggle h2 { color: var(--text); }
+
+/* ---- Motion (lib/motion.js) ----------------------------------------------
+   Short and gentle: things you open slide in, menus pop, the page's cards rise
+   in once as it opens, buttons press in, colours fade on theme changes. All of
+   it is off when the device asks for reduced motion. */
+@keyframes motion-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes motion-slide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes motion-pop { from { opacity: 0; transform: scale(0.94) translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes motion-open { from { opacity: 0.4; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* The page's cards, once, as it opens: one after another. */
+html.motion-enter main > .card, html.motion-enter main > section, html.motion-enter .stats > .stat,
+html.motion-enter .hero-tiles > .hero-tile, html.motion-enter #mainView > section { animation: motion-rise 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+html.motion-enter main > :nth-child(2), html.motion-enter .stats > :nth-child(2), html.motion-enter #mainView > :nth-child(2) { animation-delay: 0.04s; }
+html.motion-enter main > :nth-child(3), html.motion-enter .stats > :nth-child(3), html.motion-enter #mainView > :nth-child(3) { animation-delay: 0.08s; }
+html.motion-enter main > :nth-child(4), html.motion-enter .stats > :nth-child(4), html.motion-enter #mainView > :nth-child(4) { animation-delay: 0.12s; }
+html.motion-enter main > :nth-child(5), html.motion-enter .stats > :nth-child(5), html.motion-enter #mainView > :nth-child(5) { animation-delay: 0.16s; }
+html.motion-enter main > :nth-child(n+6), html.motion-enter #mainView > :nth-child(n+6) { animation-delay: 0.2s; }
+
+/* Revealed sections and panels slide in; menus pop; the card you opened settles in. */
+.motion-in { animation: motion-slide 0.22s ease-out both; }
+.motion-pop { animation: motion-pop 0.16s ease-out both; transform-origin: top right; }
+.motion-open { animation: motion-open 0.24s ease-out both; }
+
+/* Press feedback, and a little lift on hover where there's a mouse. */
+button, .chip, .filter-tag, .expense-row, .loan-row-head, a.linkish { transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease; }
+button:active:not(:disabled), .chip:active, .filter-tag:active { transform: scale(0.96); }
+.expense-row:active, .loan-row-head:active { transform: scale(0.99); }
+@media (hover: hover) {
+  .expense-row:hover, .bill-item:hover, .loan-row:hover { transform: translateY(-1px); }
+  .bill-item, .loan-row { transition: transform 0.15s ease, border-color 0.2s ease; }
+}
+/* Segmented switches and tabs ease between choices. */
+.type-toggle button, .seg button, .topbar nav a, .theme-switch button { transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.12s ease; }
+
+/* Bars grow to their new length. */
+.progress-fill, .progress > div, .budget-bar > div, .bar > div { transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* Pop-up messages slide up as they appear. */
+.save-status:not(:empty):not(.is-faded) { animation: motion-rise 0.24s ease-out both; }
+
+/* Theme changes: colours fade instead of snapping. */
+html.motion-theme, html.motion-theme * { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

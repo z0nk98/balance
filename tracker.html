@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com">
   <title>Spending</title>
-  <script src="lib/update.js?v=05fb58961d"></script>
-  <script src="lib/theme.js?v=05fb58961d"></script>
-  <script src="lib/privacy.js?v=05fb58961d"></script>
-  <script src="lib/minibar.js?v=05fb58961d"></script>
-  <link rel="stylesheet" href="style.css?v=05fb58961d">
-  <link rel="stylesheet" href="lending.css?v=05fb58961d">
-  <link rel="stylesheet" href="theme.css?v=05fb58961d">
+  <script src="lib/update.js?v=f94269a185"></script>
+  <script src="lib/theme.js?v=f94269a185"></script>
+  <script src="lib/privacy.js?v=f94269a185"></script>
+  <script src="lib/minibar.js?v=f94269a185"></script>
+  <script src="lib/motion.js?v=f94269a185"></script>
+  <link rel="stylesheet" href="style.css?v=f94269a185">
+  <link rel="stylesheet" href="lending.css?v=f94269a185">
+  <link rel="stylesheet" href="theme.css?v=f94269a185">
 </head>
 <body>
   <header class="topbar">
@@ -93,7 +94,7 @@
         </button>
         <button type="button" id="todayBtn" class="linkish" hidden>Back to this month</button>
       </div>
-      <div id="monthBody" hidden>
+      <div id="monthBody" class="section-body" hidden>
       <div class="chips" id="monthStatus" role="group" aria-label="Filter by status">
         <button type="button" data-status="all" class="chip active">All</button>
         <button type="button" data-status="unpaid" class="chip">Unpaid</button>
@@ -128,7 +129,7 @@
           <span class="section-action"></span>
         </button>
       </div>
-      <div id="allBody" hidden>
+      <div id="allBody" class="section-body" hidden>
       <div class="filters">
         <div class="chips" id="statusFilter" role="group" aria-label="Filter by status">
           <button type="button" data-status="all" class="chip active">All</button>
@@ -179,12 +180,12 @@
 
   <p id="undoBar" class="save-status" role="status" aria-live="polite"></p>
 
-  <script src="lib/icons.js?v=05fb58961d"></script>
-  <script src="lib/loans.js?v=05fb58961d"></script>
-  <script src="tracker.js?v=05fb58961d"></script>
-  <script src="lib/core.js?v=05fb58961d"></script>
-  <script src="lib/merge.js?v=05fb58961d"></script>
-  <script src="lib/account.js?v=05fb58961d"></script>
-  <script src="lib/sync.js?v=05fb58961d"></script>
+  <script src="lib/icons.js?v=f94269a185"></script>
+  <script src="lib/loans.js?v=f94269a185"></script>
+  <script src="tracker.js?v=f94269a185"></script>
+  <script src="lib/core.js?v=f94269a185"></script>
+  <script src="lib/merge.js?v=f94269a185"></script>
+  <script src="lib/account.js?v=f94269a185"></script>
+  <script src="lib/sync.js?v=f94269a185"></script>
 </body>
 </html>

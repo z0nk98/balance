@@ -402,12 +402,14 @@
     head.addEventListener('click', (ev) => { if (!ev.target.closest('button')) toggle(); });
     head.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === head) { ev.preventDefault(); toggle(); } });
     head.setAttribute('aria-expanded', String(open));
-    return el('div', { className: `loan-row${open ? ' open' : ''}${editing ? ' editing' : ''}` }, [
+    const row = el('div', { className: `loan-row${open ? ' open' : ''}${editing ? ' editing' : ''}` }, [
       head,
       bar,
       editing ? loanEditor(b, name) : '',
       open ? installmentTable(sortPayments(items)) : '',
     ]);
+    row.dataset.key = key;
+    return row;
   }
 
   function borrowerCard({ b, installments, totals: t, shown }, filtered) {
