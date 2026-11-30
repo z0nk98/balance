@@ -705,3 +705,6 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
 #scheduleMore { margin-top: 14px; }
 
 .loan-provider { font-weight: 600; color: var(--text) !important; opacity: 0.8; }
+.provider-pick { display: flex; align-items: center; gap: 8px; }
+.provider-pick input { flex: 1; min-width: 0; }
+.own-money { white-space: nowrap; font-size: var(--fs-sm); padding: 0; min-height: 0; }

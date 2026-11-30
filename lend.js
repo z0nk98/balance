@@ -181,7 +181,10 @@
     // Providers already used, offered as suggestions in the loan forms.
     let dl = document.getElementById('providerOptions');
     if (!dl) { dl = el('datalist', { id: 'providerOptions' }); document.body.append(dl); }
-    dl.replaceChildren(...[...new Set(state.installments.map((i) => i.provider).filter(Boolean))].sort().map((v) => el('option', { value: v })));
+    // Your own name comes first, for loans made from your own money.
+    const own = (state.settings.ownerName || '').trim() || 'Me';
+    const used = [...new Set(state.installments.map((i) => i.provider).filter(Boolean))].filter((v) => v !== own).sort();
+    dl.replaceChildren(el('option', { value: own, label: 'My own money' }), ...used.map((v) => el('option', { value: v })));
     const active = filtersActive();
     const shownRows = rows
       .filter((r) => !ownerFilters.borrower || r.b.id === ownerFilters.borrower)
@@ -419,6 +422,13 @@
 
   // Where the money for a loan came from (e.g. GCash, BPI). Kept on each of its
   // payments; your own note, not shown to the borrower.
+  // The provider box with a one-tap "My money" (your name) button.
+  function ownMoneyField(input) {
+    const own = () => (state.settings.ownerName || '').trim() || 'Me';
+    const btn = el('button', { type: 'button', className: 'linkish own-money', textContent: 'My money', title: 'Lent from your own money', onclick: () => { input.value = own(); input.dispatchEvent(new Event('input', { bubbles: true })); } });
+    return el('label', {}, [document.createTextNode('Provider (optional)'), el('span', { className: 'provider-pick' }, [input, btn])]);
+  }
+
   function providerOf(items) { return (items.find((i) => i.provider) || {}).provider || ''; }
 
   function borrowerCard({ b, installments, totals: t, shown }, filtered) {
@@ -536,6 +546,7 @@
     const note = el('input', { maxLength: 100, placeholder: 'e.g. Car repair', className: 'grow' });
     const provider = el('input', { maxLength: 60, placeholder: 'e.g. GCash, BPI, Shopee' });
     provider.setAttribute('list', 'providerOptions');
+    const providerField = ownMoneyField(provider);
     const preview = el('div', { className: 'hint schedule-preview' });
 
     // Show what the schedule will look like before it's added.
@@ -559,7 +570,7 @@
       field('How often', frequency),
       field('First due date', first),
       field('Loan name', note),
-      field('Provider (optional)', provider),
+      providerField,
       el('button', { type: 'submit', className: 'primary', textContent: 'Add loan' }),
     ]);
     form.addEventListener('submit', (ev) => {
@@ -666,6 +677,7 @@
     const first = el('input', { type: 'date', value: items[0].dueDate, required: true });
     const providerIn = el('input', { value: providerOf(items), maxLength: 60, placeholder: 'e.g. GCash, BPI, Shopee' });
     providerIn.setAttribute('list', 'providerOptions');
+    const providerInField = ownMoneyField(providerIn);
     const preview = el('div', { className: 'hint schedule-preview' });
 
     function values() {
@@ -694,7 +706,7 @@
 
     const form = el('form', { className: 'inline-form' }, [
       field('Loan name', nameIn),
-      field('Provider (optional)', providerIn),
+      providerInField,
       field('Initial amount', total),
       field('Total interest', interest),
       field('Number of payments', count),
