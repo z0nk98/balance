@@ -350,3 +350,12 @@ test('pay periods: 15th–29th and 30th–14th', () => {
   assert.deepStrictEqual(Core.nextPayPeriod('2026-11-30'), { start: '2026-12-15', end: '2026-12-29' });
   assert.deepStrictEqual(Core.nextPayPeriod('2027-02-20'), { start: '2027-03-01', end: '2027-03-14' });
 });
+
+test('the loan provider is shared with the borrower', () => {
+  const s = sampleState();
+  s.installments.push({ id: 'p1', borrowerId: 'b1', amount: 100, paid: 0, dueDate: '2026-12-01', note: 'Phone', provider: 'GCash' },
+    { id: 'p2', borrowerId: 'b1', amount: 100, paid: 0, dueDate: '2027-01-01', note: 'Laptop' });
+  const items = Core.borrowerPayload(s, s.borrowers[0]).installments;
+  assert.strictEqual(items[0].provider, 'GCash');
+  assert.strictEqual('provider' in items[1], false);
+});

@@ -420,8 +420,8 @@
     return row;
   }
 
-  // Where the money for a loan came from (e.g. GCash, BPI). Kept on each of its
-  // payments; your own note, not shown to the borrower.
+  // Where the money for a loan came from (e.g. GCash, BPI, or your own money).
+  // Kept on each of its payments, and shown to the borrower on their page.
   // The provider box with a one-tap "My money" (your name) button.
   function ownMoneyField(input) {
     const own = () => (state.settings.ownerName || '').trim() || 'Me';

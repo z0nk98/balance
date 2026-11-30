@@ -171,6 +171,7 @@
       el('div', { className: 'pay-info' }, [
         el('div', { className: 'pay-loan', textContent: i.note || 'Payment' }),
         el('div', { className: 'sub pay-due', textContent: sub }),
+        i.provider ? el('div', { className: 'sub pay-provider', textContent: `via ${i.provider}` }) : '',
         i.interest > 0 ? el('div', { className: 'sub', textContent: `${money(i.amount - i.interest)} + ${money(i.interest)} interest` }) : '',
       ]),
       el('div', { className: 'pay-side' }, [
@@ -326,9 +327,11 @@
       const amounts = new Set(items.map((i) => i.amount));
       const per = amounts.size === 1 ? `${maskedMoney(items[0].amount)} × ${items.length}` : `${items.length} payments`;
       const perInterest = b.interest > 0 && items.length > 1 ? ` (${maskedMoney(b.interest / items.length)} interest each)` : '';
+      const provider = (items.find((i) => i.provider) || {}).provider;
       return el('div', { className: 'loan-summary' }, [
         el('div', { className: 'loan-summary-name', textContent: name }),
         el('dl', {}, [
+          ...(provider ? [['Provider', provider]] : []),
           ['Initial amount', maskedMoney(b.principal)],
           ['Interest', b.interest > 0 ? maskedMoney(b.interest) : 'None'],
           ['Total to pay', maskedMoney(b.total)],
