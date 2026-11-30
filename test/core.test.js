@@ -338,3 +338,15 @@ test('dueSoonLabel matches what is in the due-soon total', () => {
   assert.equal(Core.dueSoonLabel([at(0), at(2)], 2), 'Due today + next 2 days');
   assert.equal(Core.dueSoonLabel([at(null)], 1), 'Due soon (next 1 day)');
 });
+
+test('pay periods: 15th–29th and 30th–14th', () => {
+  assert.deepStrictEqual(Core.payPeriod('2026-11-30'), { start: '2026-11-30', end: '2026-12-14' });
+  assert.deepStrictEqual(Core.payPeriod('2026-12-05'), { start: '2026-11-30', end: '2026-12-14' });
+  assert.deepStrictEqual(Core.payPeriod('2026-12-15'), { start: '2026-12-15', end: '2026-12-29' });
+  assert.deepStrictEqual(Core.payPeriod('2026-12-31'), { start: '2026-12-30', end: '2027-01-14' });
+  // February: no 30th.
+  assert.deepStrictEqual(Core.payPeriod('2027-02-20'), { start: '2027-02-15', end: '2027-02-28' });
+  assert.deepStrictEqual(Core.payPeriod('2027-03-05'), { start: '2027-03-01', end: '2027-03-14' });
+  assert.deepStrictEqual(Core.nextPayPeriod('2026-11-30'), { start: '2026-12-15', end: '2026-12-29' });
+  assert.deepStrictEqual(Core.nextPayPeriod('2027-02-20'), { start: '2027-03-01', end: '2027-03-14' });
+});

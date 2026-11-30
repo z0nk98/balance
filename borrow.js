@@ -353,49 +353,41 @@
 
   // ---- Summary card ----------------------------------------------------
   // The next payment, whether anything is overdue, How to pay, and progress.
-  const DUE_WINDOW = 15; // days ahead counted in the summary card's "due" total
-
   function renderHero(t) {
     $('greeting').textContent = `Hi ${me.name}!` + (me.ownerName ? ` Here's where you are with ${me.ownerName}.` : '');
     const today = Core.todayISO();
     const days = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5);
-    // The big number: everything overdue plus everything due in the next DUE_WINDOW days.
+    // The big number: everything overdue plus everything due in the current pay
+    // period (15th–29th, or 30th–14th). The next period's total is shown under it.
     const owed = me.items.filter((i) => i.remaining > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-    const overdue = owed.filter((i) => days(i.dueDate) < 0);
-    const soon = owed.filter((i) => days(i.dueDate) >= 0 && days(i.dueDate) <= DUE_WINDOW);
-    const later = owed.find((i) => days(i.dueDate) > DUE_WINDOW);
+    const period = Core.payPeriod(today);
+    const nextP = Core.nextPayPeriod(today);
+    const overdue = owed.filter((i) => i.dueDate < today);
+    const current = owed.filter((i) => i.dueDate >= today && i.dueDate <= period.end);
+    const upcoming = owed.filter((i) => i.dueDate >= nextP.start && i.dueDate <= nextP.end);
     const sum = (list) => list.reduce((s, i) => s + i.remaining, 0);
-    const dueNow = sum(overdue) + sum(soon);
-    const windowEnd = new Date(today + 'T00:00:00'); windowEnd.setDate(windowEnd.getDate() + DUE_WINDOW);
-    const byDate = windowEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const dueNow = sum(overdue) + sum(current);
+    const md = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const range = (p) => (p.start.slice(0, 7) === p.end.slice(0, 7) ? `${md(p.start)} – ${Number(p.end.slice(8))}` : `${md(p.start)} – ${md(p.end)}`);
 
-    $('nextLabel').textContent = overdue.length ? 'Amount due now' : `Due in the next ${DUE_WINDOW} days`;
-    $('nextDue').textContent = dueNow > 0 ? maskedMoney(dueNow) : (t.remaining > 0 ? maskedMoney(0) : 'None');
+    $('nextLabel').textContent = `Due ${range(period)}${overdue.length ? ' + overdue' : ''}`;
+    $('nextDue').textContent = maskedMoney(dueNow);
     $('nextDue').classList.toggle('over', overdue.length > 0 && !amountsHidden());
-    const parts = [];
-    if (overdue.length) parts.push(`${maskedMoney(sum(overdue))} overdue (${overdue.length === 1 ? `since ${dateLabel(overdue[0].dueDate)}` : `${overdue.length} payments`})`);
-    // Upcoming amounts by their actual due dates: "₱7,861.83 due today", "₱1,470.11 due Dec 5".
-    const byDay = new Map();
-    for (const i of soon) byDay.set(i.dueDate, (byDay.get(i.dueDate) || 0) + i.remaining);
-    const dayText = (iso) => {
-      const d = days(iso);
-      if (d === 0) return 'due today';
-      if (d === 1) return 'due tomorrow';
-      return `due ${new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
-    };
-    const groups = [...byDay];
-    for (const [iso, amt] of groups.slice(0, 3)) parts.push(`${maskedMoney(amt)} ${dayText(iso)}`);
-    if (groups.length > 3) {
-      const rest = groups.slice(3).reduce((t, [, amt]) => t + amt, 0);
-      parts.push(`${maskedMoney(rest)} more by ${byDate}`);
-    }
-    $('nextDueDate').textContent = parts.join(' + ');
 
-    let status;
-    if (overdue.length) status = 'Please pay the overdue amount as soon as you can.';
-    else if (soon.length) status = `Nothing overdue 👍${later ? ` After that: ${maskedMoney(later.remaining)} on ${dateLabel(later.dueDate)}.` : ''}`;
-    else if (t.remaining > 0) status = `You're all caught up 🎉${later ? ` Next: ${maskedMoney(later.remaining)} on ${dateLabel(later.dueDate)}.` : ''}`;
-    else status = 'Everything is paid off 🎉';
+    // Breakdown by actual due date: "₱1,500 overdue (since Nov 8) + ₱7,861.83 due today".
+    const parts = [];
+    if (overdue.length) parts.push(`${maskedMoney(sum(overdue))} overdue (${overdue.length === 1 ? `since ${dateLabel(overdue[0].dueDate)}` : `${overdue.length} payments, since ${md(overdue[0].dueDate)}`})`);
+    const byDay = new Map();
+    for (const i of current) byDay.set(i.dueDate, (byDay.get(i.dueDate) || 0) + i.remaining);
+    for (const [iso, amt] of byDay) {
+      const d = days(iso);
+      parts.push(`${maskedMoney(amt)} ${d === 0 ? 'due today' : d === 1 ? 'due tomorrow' : `due ${md(iso)}`}`);
+    }
+    $('nextDueDate').textContent = parts.length ? parts.join(' + ') : `Nothing due ${range(period)}.`;
+
+    let status = `Next period (${range(nextP)}): ${upcoming.length ? `${maskedMoney(sum(upcoming))} · ${upcoming.length} payment${upcoming.length === 1 ? '' : 's'}` : 'nothing due'}.`;
+    if (overdue.length) status = `Please pay the overdue amount as soon as you can. ${status}`;
+    else if (!owed.length) status = 'Everything is paid off 🎉';
     $('heroStatus').textContent = status;
     $('heroStatus').classList.toggle('is-over', overdue.length > 0);
     const paidCount = me.items.filter((i) => i.remaining <= 0).length;
