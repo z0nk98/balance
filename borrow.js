@@ -374,9 +374,20 @@
     $('nextDue').classList.toggle('over', overdue.length > 0 && !amountsHidden());
     const parts = [];
     if (overdue.length) parts.push(`${maskedMoney(sum(overdue))} overdue (${overdue.length === 1 ? `since ${dateLabel(overdue[0].dueDate)}` : `${overdue.length} payments`})`);
-    if (soon.length) {
-      const d0 = days(soon[0].dueDate);
-      parts.push(`${maskedMoney(sum(soon))} due by ${byDate} (${soon.length} payment${soon.length === 1 ? '' : 's'}, next ${d0 === 0 ? 'today' : `in ${d0} day${d0 === 1 ? '' : 's'}`})`);
+    // Upcoming amounts by their actual due dates: "₱7,861.83 due today", "₱1,470.11 due Dec 5".
+    const byDay = new Map();
+    for (const i of soon) byDay.set(i.dueDate, (byDay.get(i.dueDate) || 0) + i.remaining);
+    const dayText = (iso) => {
+      const d = days(iso);
+      if (d === 0) return 'due today';
+      if (d === 1) return 'due tomorrow';
+      return `due ${new Date(iso + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+    };
+    const groups = [...byDay];
+    for (const [iso, amt] of groups.slice(0, 3)) parts.push(`${maskedMoney(amt)} ${dayText(iso)}`);
+    if (groups.length > 3) {
+      const rest = groups.slice(3).reduce((t, [, amt]) => t + amt, 0);
+      parts.push(`${maskedMoney(rest)} more by ${byDate}`);
     }
     $('nextDueDate').textContent = parts.join(' + ');
 
