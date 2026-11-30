@@ -142,7 +142,7 @@ Money in and your expenses on Spending are saved in each browser. To see the sam
 
 ## Borrower page
 
-A borrower's page (`borrow.html`) opens with one summary card: the next payment (or the overdue one, in red, with how many days ago it was due), what comes after it, a **How to pay** button that opens your payment methods and QR codes, and a progress bar with what's left in total and how many payments are paid. When everything is paid it says so. Reminders are one line (*🔔 Reminders: text to •••0578*) with **Change** to open the form; if reminders are off, the form is open so they can turn them on.
+A borrower's page (`borrow.html`) opens with one summary card: the **amount due now**, which is everything overdue plus everything due in the next 15 days (in red when something is overdue), broken down as *₱… overdue + ₱… due by (date)*, what comes after that, a **How to pay** button that opens your payment methods and QR codes, and a progress bar with what's left in total and how many payments are paid. When everything is paid it says so. Reminders are one line (*🔔 Reminders: text to •••0578*) with **Change** to open the form; if reminders are off, the form is open so they can turn them on.
 
 ## Borrower page privacy
 

@@ -353,36 +353,38 @@
 
   // ---- Summary card ----------------------------------------------------
   // The next payment, whether anything is overdue, How to pay, and progress.
+  const DUE_WINDOW = 15; // days ahead counted in the summary card's "due" total
+
   function renderHero(t) {
     $('greeting').textContent = `Hi ${me.name}!` + (me.ownerName ? ` Here's where you are with ${me.ownerName}.` : '');
     const today = Core.todayISO();
     const days = (iso) => Math.round((new Date(iso + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5);
-    const overdue = me.items.filter((i) => i.status === 'overdue' && i.remaining > 0);
-    const upcoming = me.items.filter((i) => i.remaining > 0 && i.status !== 'overdue').sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
-    const next = t.nextDue;
-    if (next) {
-      const d = days(next.dueDate);
-      $('nextLabel').textContent = d < 0 ? 'Payment overdue' : 'Next payment';
-      $('nextDue').textContent = maskedMoney(next.remaining);
-      $('nextDueDate').textContent = d < 0
-        ? `was due ${dateLabel(next.dueDate)} · ${-d} day${d === -1 ? '' : 's'} ago`
-        : d === 0 ? `due today, ${dateLabel(next.dueDate)}` : `due ${dateLabel(next.dueDate)} · in ${d} day${d === 1 ? '' : 's'}`;
-    } else {
-      $('nextLabel').textContent = 'Next payment';
-      $('nextDue').textContent = 'None';
-      $('nextDueDate').textContent = '';
+    // The big number: everything overdue plus everything due in the next DUE_WINDOW days.
+    const owed = me.items.filter((i) => i.remaining > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const overdue = owed.filter((i) => days(i.dueDate) < 0);
+    const soon = owed.filter((i) => days(i.dueDate) >= 0 && days(i.dueDate) <= DUE_WINDOW);
+    const later = owed.find((i) => days(i.dueDate) > DUE_WINDOW);
+    const sum = (list) => list.reduce((s, i) => s + i.remaining, 0);
+    const dueNow = sum(overdue) + sum(soon);
+    const windowEnd = new Date(today + 'T00:00:00'); windowEnd.setDate(windowEnd.getDate() + DUE_WINDOW);
+    const byDate = windowEnd.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+    $('nextLabel').textContent = overdue.length ? 'Amount due now' : `Due in the next ${DUE_WINDOW} days`;
+    $('nextDue').textContent = dueNow > 0 ? maskedMoney(dueNow) : (t.remaining > 0 ? maskedMoney(0) : 'None');
+    $('nextDue').classList.toggle('over', overdue.length > 0 && !amountsHidden());
+    const parts = [];
+    if (overdue.length) parts.push(`${maskedMoney(sum(overdue))} overdue (${overdue.length === 1 ? `since ${dateLabel(overdue[0].dueDate)}` : `${overdue.length} payments`})`);
+    if (soon.length) {
+      const d0 = days(soon[0].dueDate);
+      parts.push(`${maskedMoney(sum(soon))} due by ${byDate} (${soon.length} payment${soon.length === 1 ? '' : 's'}, next ${d0 === 0 ? 'today' : `in ${d0} day${d0 === 1 ? '' : 's'}`})`);
     }
-    $('nextDue').classList.toggle('over', Boolean(next) && days(next.dueDate) < 0 && !amountsHidden());
+    $('nextDueDate').textContent = parts.join(' + ');
+
     let status;
-    if (overdue.length) {
-      const sum = overdue.reduce((s, i) => s + i.remaining, 0);
-      const after = upcoming ? `After that: ${maskedMoney(upcoming.remaining)} on ${dateLabel(upcoming.dueDate)}.` : '';
-      // One overdue payment is already the big number above; just say what's next.
-      status = overdue.length === 1 ? (after || 'Please pay it as soon as you can.')
-        : `${overdue.length} payments are overdue (${maskedMoney(sum)} in all). ${after}`.trim();
-    } else {
-      status = t.remaining > 0 ? "You're all caught up 🎉" : 'Everything is paid off 🎉';
-    }
+    if (overdue.length) status = 'Please pay the overdue amount as soon as you can.';
+    else if (soon.length) status = `Nothing overdue 👍${later ? ` After that: ${maskedMoney(later.remaining)} on ${dateLabel(later.dueDate)}.` : ''}`;
+    else if (t.remaining > 0) status = `You're all caught up 🎉${later ? ` Next: ${maskedMoney(later.remaining)} on ${dateLabel(later.dueDate)}.` : ''}`;
+    else status = 'Everything is paid off 🎉';
     $('heroStatus').textContent = status;
     $('heroStatus').classList.toggle('is-over', overdue.length > 0);
     const paidCount = me.items.filter((i) => i.remaining <= 0).length;
