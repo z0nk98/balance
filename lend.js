@@ -178,6 +178,10 @@
     $('sumBorrowers').textContent = rows.length;
 
     renderOwnerFilters(rows);
+    // Providers already used, offered as suggestions in the loan forms.
+    let dl = document.getElementById('providerOptions');
+    if (!dl) { dl = el('datalist', { id: 'providerOptions' }); document.body.append(dl); }
+    dl.replaceChildren(...[...new Set(state.installments.map((i) => i.provider).filter(Boolean))].sort().map((v) => el('option', { value: v })));
     const active = filtersActive();
     const shownRows = rows
       .filter((r) => !ownerFilters.borrower || r.b.id === ownerFilters.borrower)
@@ -385,6 +389,7 @@
     const head = el('div', { className: 'loan-row-head', tabIndex: 0 }, [
       el('div', { className: 'loan-row-main' }, [
         el('div', { className: 'loan-row-name', textContent: name }),
+        providerOf(items) ? el('div', { className: 'sub loan-provider', textContent: providerOf(items) }) : '',
         el('div', { className: 'sub', textContent: `${money(total)} · ${items.length} payment${items.length === 1 ? '' : 's'}${next ? ` · next ${dateLabel(next.dueDate)}` : ''}` }),
       ]),
       el('div', { className: 'loan-row-side' }, [
@@ -411,6 +416,10 @@
     row.dataset.key = key;
     return row;
   }
+
+  // Where the money for a loan came from (e.g. GCash, BPI). Kept on each of its
+  // payments; your own note, not shown to the borrower.
+  function providerOf(items) { return (items.find((i) => i.provider) || {}).provider || ''; }
 
   function borrowerCard({ b, installments, totals: t, shown }, filtered) {
     const c = b.contact;
@@ -525,6 +534,8 @@
     const frequency = el('select', {}, Object.entries(Core.FREQUENCIES).map(([value, label]) => el('option', { value, textContent: label })));
     const first = el('input', { type: 'date', value: Core.todayISO(), required: true });
     const note = el('input', { maxLength: 100, placeholder: 'e.g. Car repair', className: 'grow' });
+    const provider = el('input', { maxLength: 60, placeholder: 'e.g. GCash, BPI, Shopee' });
+    provider.setAttribute('list', 'providerOptions');
     const preview = el('div', { className: 'hint schedule-preview' });
 
     // Show what the schedule will look like before it's added.
@@ -548,6 +559,7 @@
       field('How often', frequency),
       field('First due date', first),
       field('Loan name', note),
+      field('Provider (optional)', provider),
       el('button', { type: 'submit', className: 'primary', textContent: 'Add loan' }),
     ]);
     form.addEventListener('submit', (ev) => {
@@ -563,7 +575,8 @@
         if (!Number.isInteger(n) || n < 1 || n > 120) throw new Error('Number of payments must be between 1 and 120');
         if (!Core.isValidISO(first.value)) throw new Error('Pick a first due date');
         for (const p of Core.splitSchedule(amount, n, first.value, note.value.trim().slice(0, 100), frequency.value, extra)) {
-          state.installments.push({ id: Core.newId(), borrowerId: b.id, paid: 0, ...p });
+          const prov = provider.value.trim().slice(0, 60);
+          state.installments.push({ id: Core.newId(), borrowerId: b.id, paid: 0, ...p, ...(prov ? { provider: prov } : {}) });
         }
       });
     });
@@ -651,6 +664,8 @@
     const frequency = el('select', {}, Object.entries(Core.FREQUENCIES).map(([value, label]) => el('option', { value, textContent: label })));
     frequency.value = Core.guessFrequency(items.map((i) => i.dueDate));
     const first = el('input', { type: 'date', value: items[0].dueDate, required: true });
+    const providerIn = el('input', { value: providerOf(items), maxLength: 60, placeholder: 'e.g. GCash, BPI, Shopee' });
+    providerIn.setAttribute('list', 'providerOptions');
     const preview = el('div', { className: 'hint schedule-preview' });
 
     function values() {
@@ -679,6 +694,7 @@
 
     const form = el('form', { className: 'inline-form' }, [
       field('Loan name', nameIn),
+      field('Provider (optional)', providerIn),
       field('Initial amount', total),
       field('Total interest', interest),
       field('Number of payments', count),
@@ -706,7 +722,8 @@
       editingLoan = null;
       change(() => {
         state.installments = state.installments.filter((i) => !oldIds.has(i.id));
-        for (const p of next) state.installments.push({ id: p.id || Core.newId(), borrowerId: b.id, amount: p.amount, ...(p.interest ? { interest: p.interest } : {}), paid: p.paid, dueDate: p.dueDate, note: p.note });
+        const provider = providerIn.value.trim().slice(0, 60);
+        for (const p of next) state.installments.push({ id: p.id || Core.newId(), borrowerId: b.id, amount: p.amount, ...(p.interest ? { interest: p.interest } : {}), paid: p.paid, dueDate: p.dueDate, note: p.note, ...(provider ? { provider } : {}) });
       });
     });
 
