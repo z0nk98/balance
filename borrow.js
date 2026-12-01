@@ -96,6 +96,8 @@
   async function signIn(code) {
     const data = await open(code);
     const today = Core.todayISO();
+    // Late fees that came due since the lender last saved show up straight away.
+    Core.chargeLateFees({ installments: data.installments }, today);
     const items = data.installments
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
       .map((i) => Core.withStatus(i, data.reminderDays, today));
@@ -162,7 +164,7 @@
     const [y, mo, d] = i.dueDate.split('-').map(Number);
     const due = new Date(y, mo - 1, d);
     const sub = dueText(i) + (i.paid > 0 && i.remaining > 0 ? ` · ${money(i.paid)} paid so far` : '');
-    const tile = el('article', { className: `pay-tile is-${i.status}` }, [
+    const tile = el('article', { className: `pay-tile is-${i.status}${i.fee ? ' is-fee' : ''}` }, [
       el('div', { className: 'pay-date' }, [
         el('span', { className: 'pay-date-mon', textContent: due.toLocaleDateString(undefined, { month: 'short' }) }),
         el('span', { className: 'pay-date-day', textContent: String(d) }),
@@ -176,7 +178,7 @@
       ]),
       el('div', { className: 'pay-side' }, [
         el('div', { className: 'pay-amt', textContent: money(i.remaining > 0 ? i.remaining : i.amount) }),
-        el('span', { className: `badge ${i.status}`, textContent: statusLabel(i) }),
+        el('span', { className: `badge ${i.status}`, textContent: i.fee && i.remaining > 0 ? 'Late fee' : statusLabel(i) }),
       ]),
     ]);
     tile.title = dateLabel(i.dueDate);
@@ -383,7 +385,11 @@
 
     // Breakdown by actual due date: "₱1,500 overdue (since Nov 8) + ₱7,861.83 due today".
     const parts = [];
-    if (overdue.length) parts.push(`${maskedMoney(sum(overdue))} overdue (${overdue.length === 1 ? `since ${dateLabel(overdue[0].dueDate)}` : `${overdue.length} payments, since ${md(overdue[0].dueDate)}`})`);
+    // Late fees are named on their own so they're never hidden in "overdue".
+    const late = overdue.filter((i) => i.fee);
+    const missed = overdue.filter((i) => !i.fee);
+    if (missed.length) parts.push(`${maskedMoney(sum(missed))} overdue (${missed.length === 1 ? `since ${dateLabel(missed[0].dueDate)}` : `${missed.length} payments, since ${md(missed[0].dueDate)}`})`);
+    if (late.length) parts.push(`${maskedMoney(sum(late))} late fee${late.length === 1 ? '' : 's'}`);
     const byDay = new Map();
     for (const i of current) byDay.set(i.dueDate, (byDay.get(i.dueDate) || 0) + i.remaining);
     for (const [iso, amt] of byDay) {
@@ -393,7 +399,9 @@
     $('nextDueDate').textContent = parts.length ? parts.join(' + ') : `Nothing due ${range(period)}.`;
 
     let status = `Next period (${range(nextP)}): ${upcoming.length ? `${maskedMoney(sum(upcoming))} · ${upcoming.length} payment${upcoming.length === 1 ? '' : 's'}` : 'nothing due'}.`;
-    if (overdue.length) status = `Please pay the overdue amount as soon as you can. ${status}`;
+    const rates = [...new Set(owed.filter((i) => i.lateFee > 0 && !i.fee).map((i) => i.lateFee))];
+    const feeNote = rates.length ? ` A late fee of ${rates.map((r) => maskedMoney(r)).join(' / ')} is added each month a payment stays unpaid.` : '';
+    if (overdue.length) status = `Please pay the overdue amount as soon as you can.${feeNote} ${status}`;
     else if (!owed.length) status = 'Everything is paid off 🎉';
     $('heroStatus').textContent = status;
     $('heroStatus').classList.toggle('is-over', overdue.length > 0);

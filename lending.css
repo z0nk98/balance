@@ -709,3 +709,4 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
 .provider-pick input { flex: 1; min-width: 0; }
 .own-money { white-space: nowrap; font-size: var(--fs-sm); padding: 0; min-height: 0; }
 .pay-provider { font-weight: 600; }
+.pay-tile.is-fee .pay-loan { color: var(--danger); }
