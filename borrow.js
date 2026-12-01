@@ -409,8 +409,9 @@
 
     let status = `Next period (${range(nextP)}): ${upcoming.length ? `${maskedMoney(sum(upcoming))} · ${upcoming.length} payment${upcoming.length === 1 ? '' : 's'}` : 'nothing due'}.`;
     const rates = [...new Set(owed.filter((i) => i.lateFee > 0 && !i.fee).map((i) => i.lateFee))];
-    const feeNote = rates.length ? ` A late fee of ${rates.map((r) => maskedMoney(r)).join(' / ')} is added each month a payment stays unpaid.` : '';
-    if (overdue.length) status = `Please pay the overdue amount as soon as you can.${feeNote} ${status}`;
+    const feeNote = rates.length ? ` A late fee of ${rates.map((r) => maskedMoney(r)).join(' / ')} is added for each month a payment remains unpaid.` : '';
+    const lender = me.ownerName ? `${me.ownerName}'s` : "your lender's";
+    if (overdue.length) status = `Please pay the overdue amount as soon as possible to avoid ${lender} account being frozen.${feeNote} ${status}`;
     else if (!owed.length) status = 'Everything is paid off 🎉';
     $('heroStatus').textContent = status;
     $('heroStatus').classList.toggle('is-over', overdue.length > 0);
