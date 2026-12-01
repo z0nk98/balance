@@ -393,7 +393,13 @@
       el('div', { className: 'loan-row-main' }, [
         el('div', { className: 'loan-row-name', textContent: name }),
         providerOf(items) ? el('div', { className: 'sub loan-provider', textContent: providerOf(items) }) : '',
-        el('div', { className: 'sub', textContent: `${money(total)} · ${items.length} payment${items.length === 1 ? '' : 's'}${next ? ` · next ${dateLabel(next.dueDate)}` : ''}` }),
+        el('div', { className: 'sub', textContent: (() => {
+          const terms = items.filter((i) => !i.fee);
+          const fees = items.filter((i) => i.fee);
+          const rate = (terms.find((i) => i.lateFee > 0) || {}).lateFee;
+          return [`${money(total)} · ${terms.length} payment${terms.length === 1 ? '' : 's'}`, next ? `next ${dateLabel(next.dueDate)}` : '',
+            rate ? `late fee ${money(rate)}/month` : '', fees.length ? `${fees.length} late fee${fees.length === 1 ? '' : 's'} charged` : ''].filter(Boolean).join(' · ');
+        })() }),
       ]),
       el('div', { className: 'loan-row-side' }, [
         el('div', { className: 'amt', textContent: left > 0 ? `${money(left)} left` : 'Paid off' }),
@@ -545,6 +551,7 @@
     const first = el('input', { type: 'date', value: Core.todayISO(), required: true });
     const note = el('input', { maxLength: 100, placeholder: 'e.g. Car repair', className: 'grow' });
     const provider = el('input', { maxLength: 60, placeholder: 'e.g. GCash, BPI, Shopee' });
+    const lateFee = el('input', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal', placeholder: 'None' });
     provider.setAttribute('list', 'providerOptions');
     const providerField = ownMoneyField(provider);
     const preview = el('div', { className: 'hint schedule-preview' });
@@ -571,6 +578,7 @@
       field('First due date', first),
       field('Loan name', note),
       providerField,
+      field('Late fee per month (optional)', lateFee),
       el('button', { type: 'submit', className: 'primary', textContent: 'Add loan' }),
     ]);
     form.addEventListener('submit', (ev) => {
@@ -585,10 +593,12 @@
         if (extra < 0) throw new Error('Interest can’t be negative');
         if (!Number.isInteger(n) || n < 1 || n > 120) throw new Error('Number of payments must be between 1 and 120');
         if (!Core.isValidISO(first.value)) throw new Error('Pick a first due date');
+        const fee = lateFee.value ? Core.money(lateFee.value, 'Late fee') : 0;
         for (const p of Core.splitSchedule(amount, n, first.value, note.value.trim().slice(0, 100), frequency.value, extra)) {
           const prov = provider.value.trim().slice(0, 60);
-          state.installments.push({ id: Core.newId(), borrowerId: b.id, paid: 0, ...p, ...(prov ? { provider: prov } : {}) });
+          state.installments.push({ id: Core.newId(), borrowerId: b.id, paid: 0, ...p, ...(prov ? { provider: prov } : {}), ...(fee > 0 ? { lateFee: fee } : {}) });
         }
+        Core.chargeLateFees(state);
       });
     });
     return el('div', {}, [el('div', { className: 'hint', textContent: 'New loan, split into equal payments:' }), form, preview]);
@@ -665,7 +675,7 @@
   }
 
   function loanEditor(b, name) {
-    const items = loanItems(b, name);
+    const items = loanItems(b, name).filter((i) => !i.fee);
     const before = Core.loanBreakdown(items);
     const total0 = before.total;
     const nameIn = el('input', { value: name === 'Other' ? '' : name, maxLength: 90, className: 'grow', placeholder: 'e.g. Laptop' });
@@ -677,6 +687,7 @@
     const first = el('input', { type: 'date', value: items[0].dueDate, required: true });
     const providerIn = el('input', { value: providerOf(items), maxLength: 60, placeholder: 'e.g. GCash, BPI, Shopee' });
     providerIn.setAttribute('list', 'providerOptions');
+    const lateFeeIn = el('input', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal', value: (items.find((i) => i.lateFee > 0) || {}).lateFee || '', placeholder: 'None' });
     const providerInField = ownMoneyField(providerIn);
     const preview = el('div', { className: 'hint schedule-preview' });
 
@@ -707,6 +718,7 @@
     const form = el('form', { className: 'inline-form' }, [
       field('Loan name', nameIn),
       providerInField,
+      field('Late fee per month (optional)', lateFeeIn),
       field('Initial amount', total),
       field('Total interest', interest),
       field('Number of payments', count),
@@ -735,7 +747,15 @@
       change(() => {
         state.installments = state.installments.filter((i) => !oldIds.has(i.id));
         const provider = providerIn.value.trim().slice(0, 60);
-        for (const p of next) state.installments.push({ id: p.id || Core.newId(), borrowerId: b.id, amount: p.amount, ...(p.interest ? { interest: p.interest } : {}), paid: p.paid, dueDate: p.dueDate, note: p.note, ...(provider ? { provider } : {}) });
+        const lateFee = lateFeeIn.value ? Core.money(lateFeeIn.value, 'Late fee') : 0;
+        const charged = new Map(items.map((i) => [i.id, i.feesCharged || 0]));
+        for (const p of next) {
+          state.installments.push({
+            id: p.id || Core.newId(), borrowerId: b.id, amount: p.amount, ...(p.interest ? { interest: p.interest } : {}), paid: p.paid, dueDate: p.dueDate, note: p.note,
+            ...(provider ? { provider } : {}), ...(lateFee > 0 ? { lateFee } : {}), ...(charged.get(p.id) ? { feesCharged: charged.get(p.id) } : {}),
+          });
+        }
+        Core.chargeLateFees(state);
       });
     });
 
@@ -1380,7 +1400,10 @@
       show('mainView');
       render();
       const addedInbox = await ensureInbox();
-      if (setupMode || addedInbox) {
+      // Late fees due since you last opened this page.
+      const feesAdded = Core.chargeLateFees(state);
+      if (feesAdded) render();
+      if (setupMode || addedInbox || feesAdded) {
         setupMode = false;
         render();
         persist();

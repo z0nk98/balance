@@ -316,14 +316,14 @@ test('splitSchedule spreads interest over the payments', () => {
   const items = Core.splitSchedule(10000, 3, '2026-11-15', 'Phone', 'monthly', 1000);
   assert.deepEqual(items.map((p) => p.amount), [3666.66, 3666.66, 3666.68]);
   assert.deepEqual(items.map((p) => p.interest), [333.33, 333.33, 333.34]);
-  assert.deepEqual(Core.loanBreakdown(items), { principal: 10000, interest: 1000, total: 11000 });
+  assert.deepEqual(Core.loanBreakdown(items), { principal: 10000, interest: 1000, fees: 0, total: 11000 });
   assert.equal(Core.splitSchedule(100, 2, '2026-11-15', 'x')[0].interest, undefined);
 });
 
 test('rebuildLoan keeps interest and borrowerPayload shares it', () => {
   const old = Core.splitSchedule(6000, 6, '2026-09-15', 'Loan', 'monthly', 600).map((p, k) => ({ id: `p${k}`, ...p, paid: k === 0 ? p.amount : 0 }));
   const { items } = Core.rebuildLoan(old, { name: 'Loan', total: 6000, count: 3, firstDue: '2026-09-15', frequency: 'monthly', interest: 300 });
-  assert.deepEqual(Core.loanBreakdown(items), { principal: 6000, interest: 300, total: 6300 });
+  assert.deepEqual(Core.loanBreakdown(items), { principal: 6000, interest: 300, fees: 0, total: 6300 });
   assert.equal(items[0].paid, 1100);
   const state = { settings: { currency: 'PHP', reminderDays: 3 }, installments: items.map((i) => ({ ...i, borrowerId: 'b' })) };
   const payload = Core.borrowerPayload(state, { id: 'b', name: 'B', contact: {} });
@@ -358,4 +358,40 @@ test('the loan provider is shared with the borrower', () => {
   const items = Core.borrowerPayload(s, s.borrowers[0]).installments;
   assert.strictEqual(items[0].provider, 'GCash');
   assert.strictEqual('provider' in items[1], false);
+});
+
+test('late fees: one the day after a missed due date, then one each month it stays unpaid', () => {
+  const s = sampleState();
+  s.installments.push(
+    { id: 'a', borrowerId: 'b1', amount: 1000, paid: 0, dueDate: '2026-10-30', note: 'GL – 7/9', lateFee: 100, provider: 'GCash' },
+    { id: 'b', borrowerId: 'b1', amount: 1000, paid: 1000, dueDate: '2026-10-30', note: 'GL – 6/9', lateFee: 100 },
+    { id: 'c', borrowerId: 'b1', amount: 1000, paid: 0, dueDate: '2026-12-30', note: 'GL – 8/9', lateFee: 100 },
+  );
+  // On the due date: nothing yet.
+  assert.strictEqual(Core.chargeLateFees(s, '2026-10-30'), 0);
+  // Day after: one fee.
+  assert.strictEqual(Core.chargeLateFees(s, '2026-10-31'), 1);
+  // A month on, the second; running again adds nothing more.
+  assert.strictEqual(Core.chargeLateFees(s, '2026-12-01'), 1);
+  assert.strictEqual(Core.chargeLateFees(s, '2026-12-01'), 0);
+  const fees = s.installments.filter((i) => i.fee);
+  assert.deepStrictEqual(fees.map((f) => [f.dueDate, f.amount, f.note, f.feeFor]), [
+    ['2026-10-31', 100, 'GL – 7/9 late fee', 'a'],
+    ['2026-12-01', 100, 'GL – 7/9 late fee 2', 'a'],
+  ]);
+  // Fees stay in the same loan, keep the provider, and count apart from principal and interest.
+  assert.strictEqual(Core.loanName(fees[0].note), 'GL');
+  assert.strictEqual(fees[0].provider, 'GCash');
+  assert.deepStrictEqual(Core.loanBreakdown(s.installments.filter((i) => Core.loanName(i.note) === 'GL')), { principal: 3000, interest: 0, fees: 200, total: 3200 });
+  // Waived (deleted) fees aren't charged again; once paid, no more fees.
+  s.installments = s.installments.filter((i) => i.id !== 'a-fee2');
+  s.installments.find((i) => i.id === 'a').paid = 1000;
+  Core.chargeLateFees(s, '2027-03-01');
+  assert.deepStrictEqual(s.installments.filter((i) => i.feeFor === 'a').map((i) => i.id), ['a-fee1']);
+  // The other payment, still unpaid since Dec 30, has a fee for Dec 31, Jan 31 and Mar 1.
+  assert.deepStrictEqual(s.installments.filter((i) => i.feeFor === 'c').map((i) => i.dueDate), ['2026-12-31', '2027-01-31', '2027-03-01']);
+  // The borrower sees fees and the rate.
+  const shared = Core.borrowerPayload(s, s.borrowers[0]).installments;
+  assert.strictEqual(shared.find((i) => i.note === 'GL – 7/9 late fee').fee, true);
+  assert.strictEqual(shared.find((i) => i.note === 'GL – 8/9').lateFee, 100);
 });

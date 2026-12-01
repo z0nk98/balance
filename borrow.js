@@ -324,16 +324,20 @@
     const card = ([name, items]) => {
       const b = Core.loanBreakdown(items);
       const left = items.reduce((s, i) => s + i.remaining, 0);
-      const amounts = new Set(items.map((i) => i.amount));
-      const per = amounts.size === 1 ? `${maskedMoney(items[0].amount)} × ${items.length}` : `${items.length} payments`;
-      const perInterest = b.interest > 0 && items.length > 1 ? ` (${maskedMoney(b.interest / items.length)} interest each)` : '';
+      const terms = items.filter((i) => !i.fee);
+      const amounts = new Set(terms.map((i) => i.amount));
+      const per = amounts.size === 1 ? `${maskedMoney(terms[0].amount)} × ${terms.length}` : `${terms.length} payments`;
+      const perInterest = b.interest > 0 && terms.length > 1 ? ` (${maskedMoney(b.interest / terms.length)} interest each)` : '';
       const provider = (items.find((i) => i.provider) || {}).provider;
+      const rate = (items.find((i) => i.lateFee > 0) || {}).lateFee;
       return el('div', { className: 'loan-summary' }, [
         el('div', { className: 'loan-summary-name', textContent: name }),
         el('dl', {}, [
           ...(provider ? [['Provider', provider]] : []),
           ['Initial amount', maskedMoney(b.principal)],
           ['Interest', b.interest > 0 ? maskedMoney(b.interest) : 'None'],
+          ...(rate ? [['Late fee', `${maskedMoney(rate)} per month if a payment is late`]] : []),
+          ...(b.fees > 0 ? [['Late fees charged', maskedMoney(b.fees)]] : []),
           ['Total to pay', maskedMoney(b.total)],
           ['Payments', per + perInterest],
           ['Left to pay', left > 0 ? maskedMoney(left) : 'Paid in full'],
