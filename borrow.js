@@ -97,6 +97,15 @@
     const data = await open(code);
     const today = Core.todayISO();
     // Late fees that came due since the lender last saved show up straight away.
+    // Fees already in the file count first (older files don't say how many were
+    // charged), so none is ever shown twice.
+    for (const inst of data.installments) {
+      if (inst.fee || !(inst.lateFee > 0)) continue;
+      const part = (String(inst.note || '').match(/\s+–\s+(\d+\/\d+)/) || [])[1] || '1/1';
+      const prefix = `${Core.loanName(inst.note)} – ${part} late fee`;
+      const existing = data.installments.filter((f) => f.fee && (f.note === prefix || String(f.note).startsWith(`${prefix} `))).length;
+      inst.feesCharged = Math.max(inst.feesCharged || 0, existing);
+    }
     Core.chargeLateFees({ installments: data.installments }, today);
     const items = data.installments
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -386,12 +395,12 @@
     // Breakdown by actual due date: "₱1,500 overdue (since Nov 8) + ₱7,861.83 due today".
     const parts = [];
     // Late fees are named on their own so they're never hidden in "overdue".
-    const late = overdue.filter((i) => i.fee);
+    const late = [...overdue, ...current].filter((i) => i.fee);
     const missed = overdue.filter((i) => !i.fee);
     if (missed.length) parts.push(`${maskedMoney(sum(missed))} overdue (${missed.length === 1 ? `since ${dateLabel(missed[0].dueDate)}` : `${missed.length} payments, since ${md(missed[0].dueDate)}`})`);
     if (late.length) parts.push(`${maskedMoney(sum(late))} late fee${late.length === 1 ? '' : 's'}`);
     const byDay = new Map();
-    for (const i of current) byDay.set(i.dueDate, (byDay.get(i.dueDate) || 0) + i.remaining);
+    for (const i of current) if (!i.fee) byDay.set(i.dueDate, (byDay.get(i.dueDate) || 0) + i.remaining);
     for (const [iso, amt] of byDay) {
       const d = days(iso);
       parts.push(`${maskedMoney(amt)} ${d === 0 ? 'due today' : d === 1 ? 'due tomorrow' : `due ${md(iso)}`}`);
