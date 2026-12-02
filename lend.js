@@ -932,15 +932,73 @@
     });
   }
 
+  // Record payment: a window showing which loan and due it's for (switchable),
+  // its details, and the amount (filled with what's left).
   function recordPayment(i) {
-    const v = prompt(`Amount received (${money(i.remaining)} left)`, i.remaining);
-    if (v === null) return;
-    const amt = parseFloat(v);
-    if (!(amt > 0)) return alert('Enter an amount greater than zero.');
-    change(() => {
-      const inst = findInstallment(i.id);
-      inst.paid = Math.min(inst.amount, Math.round((inst.paid + amt) * 100) / 100);
+    const b = state.borrowers.find((x) => x.id === i.borrowerId);
+    const owed = Core.installmentsFor(state, i.borrowerId, Core.todayISO())
+      .filter((x) => x.remaining > 0)
+      .sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+    if (!owed.length) return;
+    const pick = el('select', {}, owed.map((x) => el('option', {
+      value: x.id,
+      textContent: `${x.note || 'Payment'} · due ${dateLabel(x.dueDate)} · ${money(x.remaining)} left · ${statusLabel(x)}`,
+    })));
+    pick.value = owed.some((x) => x.id === i.id) ? i.id : owed[0].id;
+    const amount = el('input', { type: 'number', min: '0.01', step: '0.01', inputMode: 'decimal', required: true });
+    const details = el('dl', { className: 'pay-details' });
+    const error = el('p', { className: 'error', hidden: true });
+    const current = () => owed.find((x) => x.id === pick.value);
+    function show() {
+      const x = current();
+      amount.value = x.remaining.toFixed(2);
+      const rows = [
+        ['Loan', Core.loanName(x.note)],
+        ['Payment', (String(x.note).match(/\d+\/\d+.*$/) || [x.fee ? 'Late fee' : '—'])[0]],
+        ...(x.provider ? [['Provider', x.provider]] : []),
+        ['Due', `${dateLabel(x.dueDate)} · ${statusLabel(x)}`],
+        ['Amount due', money(x.amount) + (x.interest ? ` (incl. ${money(x.interest)} interest)` : '')],
+        ...(x.paid > 0 ? [['Paid so far', money(x.paid)]] : []),
+        ['Left to pay', money(x.remaining)],
+      ];
+      details.replaceChildren(...rows.map(([k, v]) => el('div', {}, [el('dt', { textContent: k }), el('dd', { textContent: v })])));
+      error.hidden = true;
+    }
+    pick.addEventListener('change', show);
+    const dialog = el('dialog', { className: 'pay-dialog' });
+    const form = el('form', { method: 'dialog', autocomplete: 'off' }, [
+      el('h3', { textContent: `Record a payment from ${b ? b.name : 'borrower'}` }),
+      el('label', {}, [document.createTextNode('Which payment'), pick]),
+      details,
+      el('label', {}, [document.createTextNode('Amount received'), amount]),
+      error,
+      el('div', { className: 'btn-row' }, [
+        el('button', { type: 'submit', className: 'primary', textContent: 'Record payment' }),
+        el('button', { type: 'button', textContent: 'Cancel', onclick: () => dialog.close() }),
+      ]),
+    ]);
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const x = current();
+      const amt = Math.round(parseFloat(amount.value) * 100) / 100;
+      if (!(amt > 0)) { error.textContent = 'Enter an amount greater than zero.'; error.hidden = false; return; }
+      if (amt > x.remaining + 0.004) { error.textContent = `That's more than the ${money(x.remaining)} left on this payment.`; error.hidden = false; return; }
+      dialog.close();
+      change(() => {
+        const inst = findInstallment(x.id);
+        inst.paid = Math.min(inst.amount, Math.round((inst.paid + amt) * 100) / 100);
+      });
+      const left = Math.round((x.remaining - amt) * 100) / 100;
+      const msg = `Recorded ${money(amt)} from ${b ? b.name : 'borrower'} for ${x.note} (due ${dateLabel(x.dueDate)}). ${left > 0 ? `${money(left)} still left on it.` : 'Paid in full.'}`;
+      queue.then(() => { if (!saveFailed) setStatus('saved', msg); });
     });
+    dialog.append(form);
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    show();
+    dialog.showModal();
+    amount.focus();
+    amount.select();
   }
 
   function editInstallment(i) {

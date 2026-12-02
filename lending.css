@@ -710,3 +710,24 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
 .own-money { white-space: nowrap; font-size: var(--fs-sm); padding: 0; min-height: 0; }
 .pay-provider { font-weight: 600; }
 .pay-tile.is-fee .pay-loan { color: var(--danger); }
+
+/* Lending: Record payment window. */
+.pay-dialog { border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: min(520px, calc(100vw - 24px)); background: var(--glass-strong, var(--surface)); color: var(--text); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+.pay-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.pay-dialog h3 { margin: 0 0 14px; font-size: var(--fs-lg); }
+.pay-dialog form { display: grid; gap: 12px; }
+.pay-dialog label { display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.pay-dialog select, .pay-dialog input { width: 100%; color: var(--text); font-size: var(--fs-md); }
+.pay-details { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: var(--fs-sm); }
+.pay-details div { display: contents; }
+.pay-details dt { color: var(--muted); }
+.pay-details dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pay-dialog .btn-row { display: flex; gap: 8px; justify-content: flex-end; }
+/* One column, whatever the page's general form layout. */
+.pay-dialog form { display: flex !important; flex-direction: column; align-items: stretch; gap: 12px; grid-template-columns: none !important; }
+.pay-dialog form > * { width: 100%; max-width: none; grid-column: auto; }
+.pay-dialog label { display: flex; flex-direction: column; gap: 6px; }
+.pay-dialog .btn-row { width: 100%; }
+.pay-dialog .btn-row button { width: auto; }
+.pay-dialog { background: var(--neu-bg, #fff); }
+.pay-dialog::backdrop { background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
