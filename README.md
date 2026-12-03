@@ -136,7 +136,7 @@ The eye button hides every amount here too.
 
 A separate page for Vlad's monthly bills, kept apart from your own Spending (it doesn't change Overview).
 
-- **Fixed bills** (house, wifi, association dues) cost the same every month. **Variable bills** (water, electricity, a credit card) change each month: type the month's amount, or add the month's charges and the total adds itself up. Until then the usual amount is shown as an estimate.
+- **Fixed bills** (house, wifi, association dues) cost the same every month. **Variable bills** (water, electricity, a credit card) change each month: each month starts at ₱0 (some months have no bill). Type the amount when there is one, or add the month's charges and the total adds itself up. A variable bill at ₱0 that isn't ticked doesn't count as a bill that month.
 - Tick the box on a bill to mark that month paid. The totals show the month's bills, what's paid, what's left this month, and the outstanding balance from every month so far.
 - *Year at a glance* shows every bill by month; tap a box there to mark a month paid or not.
 - It syncs with the rest of your expenses when sync is on.

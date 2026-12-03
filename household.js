@@ -65,7 +65,7 @@
     bill('Wifi', 'fixed', 1700, ['2026-09', '2026-10', '2026-11']);
     bill('Association Dues', 'fixed', 400, ['2026-09', '2026-10', '2026-11']);
     bill('Water', 'variable', null, [], { '2026-09': 234.47, '2026-10': 253.4 });
-    bill('Electricity', 'variable', 8799.66, ['2026-09', '2026-10', '2026-11']);
+    bill('Electricity', 'variable', null, ['2026-09', '2026-10', '2026-11'], { '2026-09': 8799.66, '2026-10': 8799.66, '2026-11': 8799.66 });
     const cc = bill('Credit card: Grocery', 'variable', null);
     for (const [date, name, amount] of [['2026-09-01', 'Gaisano', 3649.77], ['2026-09-08', 'MrDIY', 445], ['2026-09-09', 'Dali', 159.75], ['2026-09-10', '3 months association dues', 1200], ['2026-09-10', 'Cotton bedsheets', 1356]]) {
       s.charges.push({ id: newId() + s.charges.length, billId: cc, month: '2026-09', date, name, amount });
@@ -73,10 +73,30 @@
     return s;
   }
 
+  // Variable bills used to carry a "usual amount" shown as an estimate. Now a
+  // month with nothing entered is ₱0 (some months have no bill). Months already
+  // marked paid keep that usual amount as what was paid.
+  function withoutEstimates(s) {
+    let changed = false;
+    for (const b of s.bills) {
+      if (b.kind !== 'variable' || b.amount == null) continue;
+      for (const [k, e] of Object.entries(s.months)) {
+        const [id, month] = k.split(':');
+        if (id !== b.id || !e.paid || e.amount != null) continue;
+        if (s.charges.some((c) => c.billId === b.id && c.month === month)) continue;
+        s.months[k] = { ...e, amount: b.amount };
+      }
+      b.amount = null;
+      changed = true;
+    }
+    if (changed) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not saved */ } }
+    return s;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return { v: 1, bills: [], months: {}, charges: [], ...JSON.parse(raw) };
+      if (raw) return withoutEstimates({ v: 1, bills: [], months: {}, charges: [], ...JSON.parse(raw) });
     } catch { /* fall through */ }
     const s = starter();
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not saved */ }
@@ -112,15 +132,15 @@
   const chargesFor = (bill, month) => state.charges.filter((c) => c.billId === bill.id && c.month === month);
   const isDue = (bill, month) => month >= bill.startMonth && (!bill.endMonth || month <= bill.endMonth);
 
-  // { amount, estimated }: a variable bill's charges, or the amount entered for
-  // the month, or its usual amount (an estimate).
+  // { amount }: a fixed bill's amount; a variable bill's charges, or the
+  // amount entered for the month, or ₱0 when nothing's entered.
   function amountFor(bill, month) {
     const e = entry(bill, month);
     if (bill.kind === 'fixed') return { amount: e.amount ?? bill.amount ?? 0, estimated: false };
     const ch = chargesFor(bill, month);
     if (ch.length) return { amount: round(ch.reduce((t, c) => t + c.amount, 0)), estimated: false };
     if (e.amount != null) return { amount: e.amount, estimated: false };
-    return { amount: bill.amount || 0, estimated: true };
+    return { amount: 0, estimated: false };
   }
 
   function setEntry(bill, month, changes) {
@@ -187,7 +207,7 @@
     const key = `${bill.id}:${viewMonth}`;
     const open = openCharges.has(key);
     // The month's amount: typed in, unless it's the sum of listed charges.
-    const input = el('input', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal', className: 'hh-amount', value: !estimated && !ch.length ? String(amount) : '', placeholder: estimated && amount ? `~${amount}` : 'Amount' });
+    const input = el('input', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal', className: 'hh-amount', value: !estimated && !ch.length ? String(amount) : '', placeholder: '0.00' });
     input.setAttribute('aria-label', `${bill.name} amount for ${monthLabel(viewMonth)}`);
     input.addEventListener('change', () => {
       const v = input.value === '' ? undefined : round(Number(input.value));
@@ -196,8 +216,8 @@
       save(`${bill.name}, ${monthLabel(viewMonth, true)}: ${v === undefined ? 'amount cleared' : money(v)}`);
       render();
     });
-    const sub = [paid ? 'Paid' : 'Not paid yet', ch.length ? `${ch.length} charge${ch.length === 1 ? '' : 's'}` : (estimated && amount ? 'estimate' : '')].filter(Boolean).join(' · ');
-    const row = el('div', { className: `bill-item hh-row status-${paid ? 'paid' : 'upcoming'}` }, [
+    const sub = [paid ? 'Paid' : (amount > 0 ? 'Not paid yet' : 'No bill yet'), ch.length ? `${ch.length} charge${ch.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+    const row = el('div', { className: `bill-item hh-row status-${paid ? 'paid' : 'upcoming'}${!paid && !(amount > 0) ? ' is-empty' : ''}` }, [
       paidBox(bill, viewMonth),
       el('div', { className: 'bill-main' }, [
         el('div', { className: 'bill-name', textContent: bill.name }),
@@ -276,13 +296,14 @@
 
   function render() {
     $('monthLabel').textContent = monthLabel(viewMonth);
-    const due = state.bills.filter((b) => isDue(b, viewMonth));
+    const listed = state.bills.filter((b) => isDue(b, viewMonth));
+    // A variable bill with nothing entered and not ticked has no bill this month.
+    const due = listed.filter((b) => b.kind === 'fixed' || entry(b, viewMonth).paid || amountFor(b, viewMonth).amount > 0);
     const fixed = due.filter((b) => b.kind === 'fixed');
     const variable = due.filter((b) => b.kind === 'variable');
     const sum = (list) => round(list.reduce((t, b) => t + amountFor(b, viewMonth).amount, 0));
     const paid = due.filter((b) => entry(b, viewMonth).paid);
     const unpaid = due.filter((b) => !entry(b, viewMonth).paid);
-    const anyEstimate = unpaid.some((b) => { const a = amountFor(b, viewMonth); return a.estimated && a.amount > 0; });
 
     $('sTotalLabel').textContent = viewMonth === thisMonth() ? 'Bills this month' : `Bills in ${monthLabel(viewMonth, true).split(' ')[0]}`;
     $('sTotal').textContent = money(sum(due));
@@ -291,7 +312,7 @@
     $('sPaidSub').textContent = `${paid.length} of ${due.length} bills`;
     $('sLeft').textContent = money(sum(unpaid));
     $('sLeft').classList.toggle('danger', unpaid.length > 0 && viewMonth < thisMonth());
-    $('sLeftSub').textContent = unpaid.length ? `${unpaid.length} to pay${anyEstimate ? ' · includes estimates' : ''}` : 'All paid';
+    $('sLeftSub').textContent = unpaid.length ? `${unpaid.length} to pay` : 'All paid';
     // Everything not paid from the first month up to the one shown.
     // Bills with no amount yet (nothing entered, no usual amount) don't count.
     let all = 0;
@@ -316,9 +337,11 @@
     $('fixedTotal').textContent = fixed.length ? `(${fixed.length}) · ${money(sum(fixed))}` : '';
     $('fixedList').replaceChildren(...fixed.map(fixedRow));
     $('fixedEmpty').hidden = fixed.length > 0;
-    $('variableTotal').textContent = variable.length ? `(${variable.length}) · ${money(sum(variable))}` : '';
-    $('variableList').replaceChildren(...variable.map(variableRow));
-    $('variableEmpty').hidden = variable.length > 0;
+    // Every variable bill is listed so its amount can be typed in, even at ₱0.
+    const allVariable = listed.filter((b) => b.kind === 'variable');
+    $('variableTotal').textContent = allVariable.length ? `(${allVariable.length}) · ${money(sum(variable))}` : '';
+    $('variableList').replaceChildren(...allVariable.map(variableRow));
+    $('variableEmpty').hidden = allVariable.length > 0;
     $('yearWrap').replaceChildren(yearTable());
   }
 
@@ -328,7 +351,8 @@
   function setKind(kind) {
     formKind = kind;
     for (const b of document.querySelectorAll('#kindToggle button')) b.classList.toggle('active', b.dataset.kind === kind);
-    $('amountLabel').textContent = kind === 'fixed' ? 'Amount per month' : 'Usual amount (optional)';
+    // Variable bills start each month at ₱0: the amount is typed in per month.
+    $('billAmount').closest('label').hidden = kind !== 'fixed';
     $('billAmount').required = kind === 'fixed';
     $('billName').placeholder = kind === 'fixed' ? 'e.g. House' : 'e.g. Water';
   }
@@ -369,7 +393,7 @@
   $('addForm').addEventListener('submit', (ev) => {
     ev.preventDefault();
     const name = $('billName').value.trim().slice(0, 60);
-    const amount = $('billAmount').value === '' ? null : round(Number($('billAmount').value));
+    const amount = formKind !== 'fixed' || $('billAmount').value === '' ? null : round(Number($('billAmount').value));
     if (!name) return;
     if (formKind === 'fixed' && !(amount > 0)) { alert('Enter the amount per month.'); return; }
     if (!/^\d{4}-\d{2}$/.test($('billStart').value)) { alert('Pick the first month.'); return; }
