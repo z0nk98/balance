@@ -282,7 +282,7 @@
     const sum = (list) => round(list.reduce((t, b) => t + amountFor(b, viewMonth).amount, 0));
     const paid = due.filter((b) => entry(b, viewMonth).paid);
     const unpaid = due.filter((b) => !entry(b, viewMonth).paid);
-    const anyEstimate = unpaid.some((b) => amountFor(b, viewMonth).estimated);
+    const anyEstimate = unpaid.some((b) => { const a = amountFor(b, viewMonth); return a.estimated && a.amount > 0; });
 
     $('sTotalLabel').textContent = viewMonth === thisMonth() ? 'Bills this month' : `Bills in ${monthLabel(viewMonth, true).split(' ')[0]}`;
     $('sTotal').textContent = money(sum(due));
@@ -293,15 +293,25 @@
     $('sLeft').classList.toggle('danger', unpaid.length > 0 && viewMonth < thisMonth());
     $('sLeftSub').textContent = unpaid.length ? `${unpaid.length} to pay${anyEstimate ? ' · includes estimates' : ''}` : 'All paid';
     // Everything not paid from the first month up to the one shown.
+    // Bills with no amount yet (nothing entered, no usual amount) don't count.
     let all = 0;
-    let count = 0;
+    const owed = new Map(); // bill name -> months unpaid
     const firstMonth = state.bills.reduce((m, b) => (b.startMonth < m ? b.startMonth : m), viewMonth);
     for (let m = firstMonth; m <= viewMonth; m = addMonths(m, 1)) {
-      for (const b of state.bills) if (isDue(b, m) && !entry(b, m).paid) { all += amountFor(b, m).amount; count++; }
+      for (const b of state.bills) {
+        if (!isDue(b, m) || entry(b, m).paid) continue;
+        const amount = amountFor(b, m).amount;
+        if (!(amount > 0)) continue;
+        all += amount;
+        if (!owed.has(b.name)) owed.set(b.name, []);
+        owed.get(b.name).push(shortMonth(m));
+      }
     }
     $('sAll').textContent = money(round(all));
     $('sAll').classList.toggle('danger', all > 0);
-    $('sAllSub').textContent = count ? `${count} unpaid, up to ${monthLabel(viewMonth, true)}` : 'Nothing outstanding';
+    $('sAllSub').textContent = owed.size
+      ? [...owed].map(([name, months]) => `${name}: ${months.join(', ')}`).join(' · ')
+      : 'Nothing outstanding';
 
     $('fixedTotal').textContent = fixed.length ? `(${fixed.length}) · ${money(sum(fixed))}` : '';
     $('fixedList').replaceChildren(...fixed.map(fixedRow));
