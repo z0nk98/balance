@@ -546,7 +546,8 @@ button:active:not(:disabled), .chip:active, .filter-tag:active { transform: scal
 html.motion-enter .progress-fill, html.motion-enter .budget-bar > div, .motion-in .progress-fill, .motion-in .bar > div { transform-origin: left; animation: motion-fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both; }
 
 /* Pop-up messages slide up as they appear. */
-.save-status:not(:empty):not(.is-faded) { animation: motion-rise 0.24s ease-out both; }
+@keyframes motion-toast { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translateX(-50%); } }
+.save-status:not(:empty):not(.is-faded) { animation: motion-toast 0.24s ease-out both; }
 
 /* Theme changes: colours fade instead of snapping. */
 html.motion-theme, html.motion-theme * { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease !important; }

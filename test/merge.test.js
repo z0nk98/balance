@@ -21,7 +21,7 @@ test('first sync keeps entries from both devices', () => {
 test('a fresh device takes everything online', () => {
   const online = data(ex({ id: 'a', amount: 1 }), bills([{ id: 'b1' }]));
   const m = merge(null, data(null, null), online);
-  assert.deepEqual(m, { v: 1, ...online, loans: undefined });
+  assert.deepEqual(m, { v: 1, ...online, loans: undefined, household: undefined });
 });
 
 test('tracker loans and payments merge as lists', () => {
@@ -58,4 +58,15 @@ test('key order does not count as a change', () => {
   const local = data(ex({ note: 'x', amount: 1, id: 'a' }), bills([]));
   const remote = data(ex({ id: 'a', amount: 2, note: 'x' }), bills([]));
   assert.equal(merge(base, local, remote).expenses.expenses[0].amount, 2);
+});
+
+test("Vlad's bills merge bills, charges and months from both devices", () => {
+  const hh = (bills, months, charges) => ({ v: 1, bills, months, charges });
+  const base = { household: hh([{ id: 'h1', name: 'House' }], {}, []) };
+  const local = { household: hh([{ id: 'h1', name: 'House' }], { 'h1:2026-12': { paid: true } }, []) };
+  const remote = { household: hh([{ id: 'h1', name: 'House' }, { id: 'h2', name: 'Water' }], {}, [{ id: 'c1', billId: 'h2', amount: 5 }]) };
+  const m = merge(base, local, remote);
+  assert.deepEqual(m.household.bills.map((b) => b.id), ['h1', 'h2']);
+  assert.deepEqual(m.household.months, { 'h1:2026-12': { paid: true } });
+  assert.deepEqual(m.household.charges.map((c) => c.id), ['c1']);
 });

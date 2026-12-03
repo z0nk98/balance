@@ -731,3 +731,33 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
 .pay-dialog .btn-row button { width: auto; }
 .pay-dialog { background: var(--neu-bg, #fff); }
 .pay-dialog::backdrop { background: rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+/* Vlad's Bills (household.html). */
+.hh-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.paid-box { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 8px; border: 2px solid #2f9e5b; background: transparent; color: #fff; font-weight: 800; font-size: 0.95rem; line-height: 1; display: inline-grid; place-items: center; box-shadow: none; flex: none; }
+.paid-box.is-paid { background: #2f9e5b; }
+.hh-amount { width: 120px; text-align: right; }
+.hh-charges-btn { font-size: var(--fs-sm); padding: 0; min-height: 0; }
+.hh-group { border-bottom: 1px solid var(--border); }
+.hh-group > .bill-item { border-bottom: 0; }
+.hh-charges { padding: 0 0 12px 40px; display: grid; gap: 10px; }
+.hh-charge-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.hh-charge-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; font-size: var(--fs-sm); }
+.hh-charge-date { color: var(--muted); }
+.hh-charge-list .amt { font-variant-numeric: tabular-nums; font-weight: 600; }
+.year-wrap { overflow-x: auto; }
+.year-table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: var(--fs-sm); }
+.year-table th, .year-table td { padding: 6px 6px; text-align: center; border-bottom: 1px solid var(--border); }
+.year-table tbody th[scope=row] { text-align: left; font-weight: 600; white-space: nowrap; position: sticky; left: 0; background: var(--neu-bg, var(--surface)); z-index: 1; }
+.year-table .is-now { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.year-table .year-group th { text-align: left; color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; padding-top: 12px; }
+.year-table .paid-box { width: 22px; height: 22px; font-size: 0.8rem; border-radius: 6px; }
+.year-table .year-total td { font-weight: 700; color: var(--danger); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.year-table .year-total th { color: var(--danger); }
+@media (max-width: 600px) {
+  .hh-row { grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; }
+  .hh-row > .bill-side { grid-column: 3; grid-row: 1; flex-direction: row; }
+  .hh-row > .row-menu { grid-column: 4; grid-row: 1; }
+  .hh-amount { width: 92px; }
+  .hh-charges { padding-left: 0; }
+}

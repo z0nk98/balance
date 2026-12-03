@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com">
+  <title>Vlad's Bills</title>
+  <script src="lib/update.js?v=597201b641"></script>
+  <script src="lib/theme.js?v=597201b641"></script>
+  <script src="lib/privacy.js?v=597201b641"></script>
+  <script src="lib/minibar.js?v=597201b641"></script>
+  <script src="lib/motion.js?v=597201b641"></script>
+  <link rel="stylesheet" href="style.css?v=597201b641">
+  <link rel="stylesheet" href="lending.css?v=597201b641">
+  <link rel="stylesheet" href="theme.css?v=597201b641">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Vlad's Bills</h1>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="tracker.html">Spending</a>
+      <a href="household.html" class="active">Vlad</a>
+      <a href="lend.html">Lending</a>
+    </nav>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="Previous month">&lsaquo;</button>
+      <span id="monthLabel"></span>
+      <button id="nextMonth" aria-label="Next month">&rsaquo;</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card add-card">
+      <details id="addWrap" class="add-panel">
+        <summary id="addTitle">Add a bill</summary>
+        <form id="addForm" class="bill-form" autocomplete="off">
+          <fieldset class="wide seg-field">
+            <legend><strong>Fixed</strong>: the same every month (rent, wifi, dues). <strong>Variable</strong>: changes each month (water, electricity, a credit card).</legend>
+            <div class="type-toggle" id="kindToggle" role="group" aria-label="Kind of bill">
+              <button type="button" data-kind="fixed" class="active">Fixed</button>
+              <button type="button" data-kind="variable">Variable</button>
+            </div>
+          </fieldset>
+          <label>Name <input id="billName" maxlength="60" required placeholder="e.g. House"></label>
+          <label><span id="amountLabel">Amount per month</span> <input id="billAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 25000"></label>
+          <label>First month <input id="billStart" type="month" required></label>
+          <div class="form-actions wide">
+            <button type="submit" class="primary" id="addSubmit">Add bill</button>
+            <button type="button" id="addCancel" hidden>Cancel</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <section class="stats four">
+      <div class="stat"><span class="stat-label" id="sTotalLabel">Bills this month</span><span class="stat-value" id="sTotal"></span><span class="stat-sub" id="sTotalSub"></span></div>
+      <div class="stat"><span class="stat-label">Paid</span><span class="stat-value" id="sPaid"></span><span class="stat-sub" id="sPaidSub"></span></div>
+      <div class="stat"><span class="stat-label">Outstanding this month</span><span class="stat-value" id="sLeft"></span><span class="stat-sub" id="sLeftSub"></span></div>
+      <div class="stat"><span class="stat-label">Outstanding balance</span><span class="stat-value" id="sAll"></span><span class="stat-sub" id="sAllSub"></span></div>
+    </section>
+
+    <section class="card" id="fixedCard">
+      <div class="list-head">
+        <h2>Fixed bills <span class="section-count" id="fixedTotal"></span></h2>
+      </div>
+      <div id="fixedList" class="bill-list"></div>
+      <p id="fixedEmpty" class="empty" hidden>No fixed bills this month.</p>
+    </section>
+
+    <section class="card" id="variableCard">
+      <div class="list-head">
+        <h2>Variable bills <span class="section-count" id="variableTotal"></span></h2>
+      </div>
+      <div id="variableList" class="bill-list"></div>
+      <p id="variableEmpty" class="empty" hidden>No variable bills this month.</p>
+    </section>
+
+    <section class="card" id="yearCard">
+      <div class="list-head">
+        <h2>Year at a glance</h2>
+      </div>
+      <p class="hint">Tap a box to mark that month paid or not paid.</p>
+      <div class="year-wrap" id="yearWrap"></div>
+    </section>
+  </main>
+
+  <script src="lib/icons.js?v=597201b641"></script>
+  <script src="household.js?v=597201b641"></script>
+  <script src="lib/core.js?v=597201b641"></script>
+  <script src="lib/merge.js?v=597201b641"></script>
+  <script src="lib/account.js?v=597201b641"></script>
+  <script src="lib/sync.js?v=597201b641"></script>
+</body>
+</html>

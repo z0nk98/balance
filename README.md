@@ -48,6 +48,7 @@ On phone screens the page links sit in a tab bar along the bottom, the header sc
 | --- | --- |
 | `index.html` | You: **Overview**, money in minus what you paid on Spending, plus Insights (on this device; synced if you turn it on) |
 | `tracker.html` | You: **Spending**, your expenses: bills, loans and others (on this device; synced if you turn it on) |
+| `household.html` | You: **Vlad**, Vlad's monthly bills, fixed and variable (on this device; synced if you turn it on) |
 | `lend.html` | You: **Lending**, money you lent to others. Needs your GitHub access key and passphrase |
 | `borrow.html` | Borrowers: enter their code to see what they owe |
 
@@ -130,6 +131,15 @@ The eye button hides every amount here too.
 - *Payment history* lists each payment. Things you've paid off move into a collapsed *Paid off* list.
 - The totals at the top show what's left on everything, what's due by this month, and what you paid this month. For bills that vary, amounts not paid yet are estimated from the usual amount, or else the average so far, and marked *estimated*.
 - The type can't be changed once a payment is recorded.
+
+## Vlad's Bills
+
+A separate page for Vlad's monthly bills, kept apart from your own Spending (it doesn't change Overview).
+
+- **Fixed bills** (house, wifi, association dues) cost the same every month. **Variable bills** (water, electricity, a credit card) change each month: type the month's amount, or add the month's charges and the total adds itself up. Until then the usual amount is shown as an estimate.
+- Tick the box on a bill to mark that month paid. The totals show the month's bills, what's paid, what's left this month, and the outstanding balance from every month so far.
+- *Year at a glance* shows every bill by month; tap a box there to mark a month paid or not.
+- It syncs with the rest of your expenses when sync is on.
 
 ## Syncing expenses and bills across devices
 
