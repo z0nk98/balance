@@ -149,6 +149,7 @@ Your goal for 2027: split your basic salary into **needs** (50%), **wants** (20%
 - **Salary**: starts at ₱27,000 a month from January. When it changes, add the new amount and the month it starts. Earlier months keep the old salary, and every goal updates.
 - **Each month**: type what went to needs, wants and savings. Each one shows its goal for the month and how much is left (or how much over).
 - **The year**: each goal shows how many percent of 2027's total you've reached, with a line marking where you should be by the end of the last full month. Savings say *ahead*, *on track* or *behind*; needs and wants say *under* or *over* budget. The top shows how much of 2027 has gone by.
+- **Summary**: how many percent of your salary you've spent (needs + wants) and saved so far in 2027, next to the goal split, with what's not logged yet. Each month shows the same for that month. A month that has just started counts once you log something in it.
 - *Month by month* lists every month: what you logged, with the goal under it.
 
 ## Syncing expenses and bills across devices

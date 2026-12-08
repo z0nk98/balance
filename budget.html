@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com">
   <title>2027 Budget</title>
-  <script src="lib/update.js?v=38dcb1d008"></script>
-  <script src="lib/theme.js?v=38dcb1d008"></script>
-  <script src="lib/privacy.js?v=38dcb1d008"></script>
-  <script src="lib/minibar.js?v=38dcb1d008"></script>
-  <script src="lib/motion.js?v=38dcb1d008"></script>
-  <link rel="stylesheet" href="style.css?v=38dcb1d008">
-  <link rel="stylesheet" href="lending.css?v=38dcb1d008">
-  <link rel="stylesheet" href="theme.css?v=38dcb1d008">
+  <script src="lib/update.js?v=26397fa7ce"></script>
+  <script src="lib/theme.js?v=26397fa7ce"></script>
+  <script src="lib/privacy.js?v=26397fa7ce"></script>
+  <script src="lib/minibar.js?v=26397fa7ce"></script>
+  <script src="lib/motion.js?v=26397fa7ce"></script>
+  <link rel="stylesheet" href="style.css?v=26397fa7ce">
+  <link rel="stylesheet" href="lending.css?v=26397fa7ce">
+  <link rel="stylesheet" href="theme.css?v=26397fa7ce">
 </head>
 <body>
   <header class="topbar">
@@ -48,6 +48,14 @@
       <div class="progress bg-year-bar" aria-hidden="true"><div class="progress-fill" id="yearBar"></div></div>
     </section>
 
+    <section class="card" id="summaryCard">
+      <div class="list-head">
+        <h2>Summary</h2>
+        <span class="section-count" id="summaryOf"></span>
+      </div>
+      <div id="summary"></div>
+    </section>
+
     <section class="bg-goals" id="goals" aria-label="Goals for 2027"></section>
 
     <section class="card" id="monthCard">
@@ -56,6 +64,7 @@
         <span class="section-count" id="monthSalary"></span>
       </div>
       <p class="hint">Type what went to each one this month. Your goal for the month is shown under each.</p>
+      <div id="monthSummary"></div>
       <div id="monthRows" class="bg-month"></div>
       <p class="bg-left" id="monthLeft"></p>
     </section>
@@ -88,11 +97,11 @@
     </section>
   </main>
 
-  <script src="lib/icons.js?v=38dcb1d008"></script>
-  <script src="budget.js?v=38dcb1d008"></script>
-  <script src="lib/core.js?v=38dcb1d008"></script>
-  <script src="lib/merge.js?v=38dcb1d008"></script>
-  <script src="lib/account.js?v=38dcb1d008"></script>
-  <script src="lib/sync.js?v=38dcb1d008"></script>
+  <script src="lib/icons.js?v=26397fa7ce"></script>
+  <script src="budget.js?v=26397fa7ce"></script>
+  <script src="lib/core.js?v=26397fa7ce"></script>
+  <script src="lib/merge.js?v=26397fa7ce"></script>
+  <script src="lib/account.js?v=26397fa7ce"></script>
+  <script src="lib/sync.js?v=26397fa7ce"></script>
 </body>
 </html>

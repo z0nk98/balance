@@ -812,3 +812,23 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
   .bg-setup { grid-template-columns: 1fr; }
   .bg-salary { text-align: left; }
 }
+.bg-summary { display: grid; gap: 12px; }
+.bg-bigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.bg-big { display: grid; gap: 2px; }
+.bg-big strong { font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
+.bg-big.is-over strong { color: var(--danger); }
+.bg-big.is-good strong { color: #2f9e5b; }
+.bg-big.is-muted strong { color: var(--muted); }
+.bg-stack { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--border); }
+.bg-seg { height: 100%; transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.bg-seg-needs, .bg-legend-needs .bg-dot { background: #3b82f6; }
+.bg-seg-wants, .bg-legend-wants .bg-dot { background: #c98a00; }
+.bg-seg-savings, .bg-legend-savings .bg-dot { background: #2f9e5b; }
+.bg-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-sm); }
+.bg-legend li { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.bg-dot { width: 10px; height: 10px; border-radius: 3px; }
+.bg-legend-goal { color: var(--muted); }
+.bg-legend-goal.off { color: var(--danger); }
+#monthSummary { margin: 10px 0 4px; }
+#monthSummary .bg-big strong { font-size: var(--fs-lg); }
+@media (max-width: 720px) { .bg-bigs { gap: 8px; } }

@@ -276,11 +276,63 @@
     $('splitHint').classList.toggle('over', total !== 100);
   }
 
+  // How the salary was used across some months: % spent (needs + wants),
+  // % saved, and what's not logged, next to the goal split.
+  function summaryOf(months) {
+    const salary = round(months.reduce((t, m) => t + salaryFor(m), 0));
+    const amt = Object.fromEntries(GOALS.map((g) => [g.key, round(months.reduce((t, m) => t + logged(g.key, m), 0))]));
+    const share = (n) => (salary ? (n / salary) * 100 : 0);
+    const spent = amt.needs + amt.wants;
+    const unlogged = Math.max(0, salary - spent - amt.savings);
+    const fill = (key, n) => { const d = el('div', { className: `bg-seg bg-seg-${key}` }); d.style.width = `${Math.min(100, share(n))}%`; return d; };
+    const stack = el('div', { className: 'bg-stack' }, [fill('needs', amt.needs), fill('wants', amt.wants), fill('savings', amt.savings)]);
+    stack.setAttribute('aria-hidden', 'true');
+    const big = (label, n, sub, cls) => el('div', { className: `bg-big ${cls}` }, [
+      el('span', { className: 'stat-label', textContent: label }),
+      el('strong', { textContent: n > 0 && share(n) < 0.5 ? '<1%' : `${Math.round(share(n))}%` }),
+      el('span', { className: 'stat-sub', textContent: sub }),
+    ]);
+    const goalSpent = (Number(state.needs) || 0) + (Number(state.wants) || 0);
+    const over = spent + amt.savings > salary;
+    const items = GOALS.map((g) => {
+      const p = share(amt[g.key]);
+      const goal = Number(state[g.key]) || 0;
+      const off = g.kind === 'target' ? p < goal - 0.5 : p > goal + 0.5;
+      return el('li', { className: `bg-legend-${g.key}` }, [
+        el('span', { className: 'bg-dot' }),
+        el('span', { textContent: `${g.name} ${Math.round(p)}%` }),
+        el('span', { className: `bg-legend-goal${off && amt[g.key] ? ' off' : ''}`, textContent: `goal ${goal}%` }),
+      ]);
+    });
+    return el('div', { className: 'bg-summary' }, [
+      el('div', { className: 'bg-bigs' }, [
+        big('Spent', spent, `${money(spent)} · goal ${goalSpent}%`, spent / (salary || 1) * 100 > goalSpent + 0.5 ? 'is-over' : ''),
+        big('Saved', amt.savings, `${money(amt.savings)} · goal ${state.savings}%`, amt.savings && share(amt.savings) >= (Number(state.savings) || 0) - 0.5 ? 'is-good' : ''),
+        big(over ? 'Over salary' : 'Not logged', over ? spent + amt.savings - salary : unlogged, money(over ? spent + amt.savings - salary : unlogged), over ? 'is-over' : 'is-muted'),
+      ]),
+      stack,
+      el('ul', { className: 'bg-legend' }, items),
+    ]);
+  }
+
+  // Months the summary covers: January up to the last month that's over, or
+  // the last month with something logged if that's later (so a month that's
+  // just started doesn't count until you log it).
+  function summaryMonths() {
+    let last = monthsOver().length - 1;
+    MONTHS.forEach((m, i) => { if (state.months[m] && Object.keys(state.months[m]).length && i > last) last = i; });
+    return MONTHS.slice(0, last + 1);
+  }
+
   function render() {
     $('monthLabel').textContent = monthLabel(viewMonth);
     $('prevMonth').disabled = viewMonth === MONTHS[0];
     $('nextMonth').disabled = viewMonth === MONTHS[11];
     renderHero();
+    const months = summaryMonths();
+    $('summaryOf').textContent = months.length ? `of ${money(months.reduce((t, m) => t + salaryFor(m), 0))} salary, ${months.length === 1 ? shortMonth(months[0]) : `${shortMonth(months[0])}–${shortMonth(months[months.length - 1])}`} 2027` : '';
+    $('summary').replaceChildren(months.length ? summaryOf(months) : el('p', { className: 'empty', textContent: 'Nothing logged yet. Once January starts, log what went to needs, wants and savings and the summary shows here.' }));
+    $('monthSummary').replaceChildren(summaryOf([viewMonth]));
     $('goals').replaceChildren(...GOALS.map(goalCard));
     $('monthTitle').textContent = monthLabel(viewMonth);
     $('monthSalary').textContent = `salary ${money(salaryFor(viewMonth))}`;
