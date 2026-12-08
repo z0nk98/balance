@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com">
+  <title>2027 Budget</title>
+  <script src="lib/update.js?v=38dcb1d008"></script>
+  <script src="lib/theme.js?v=38dcb1d008"></script>
+  <script src="lib/privacy.js?v=38dcb1d008"></script>
+  <script src="lib/minibar.js?v=38dcb1d008"></script>
+  <script src="lib/motion.js?v=38dcb1d008"></script>
+  <link rel="stylesheet" href="style.css?v=38dcb1d008">
+  <link rel="stylesheet" href="lending.css?v=38dcb1d008">
+  <link rel="stylesheet" href="theme.css?v=38dcb1d008">
+</head>
+<body>
+  <header class="topbar">
+    <h1>2027 Budget</h1>
+    <nav>
+      <a href="index.html">Overview</a>
+      <a href="tracker.html">Spending</a>
+      <a href="household.html">Vlad</a>
+      <a href="budget.html" class="active">Budget</a>
+      <a href="lend.html">Lending</a>
+    </nav>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="Previous month">&lsaquo;</button>
+      <span id="monthLabel"></span>
+      <button id="nextMonth" aria-label="Next month">&rsaquo;</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card bg-hero">
+      <div class="bg-year">
+        <div>
+          <span class="stat-label">2027 so far</span>
+          <strong id="yearPct" class="bg-year-pct"></strong>
+          <span class="stat-sub" id="yearSub"></span>
+        </div>
+        <div class="bg-salary">
+          <span class="stat-label">Basic salary</span>
+          <strong id="salaryNow" class="bg-salary-amt"></strong>
+          <span class="stat-sub" id="salarySub"></span>
+        </div>
+      </div>
+      <div class="progress bg-year-bar" aria-hidden="true"><div class="progress-fill" id="yearBar"></div></div>
+    </section>
+
+    <section class="bg-goals" id="goals" aria-label="Goals for 2027"></section>
+
+    <section class="card" id="monthCard">
+      <div class="list-head">
+        <h2 id="monthTitle"></h2>
+        <span class="section-count" id="monthSalary"></span>
+      </div>
+      <p class="hint">Type what went to each one this month. Your goal for the month is shown under each.</p>
+      <div id="monthRows" class="bg-month"></div>
+      <p class="bg-left" id="monthLeft"></p>
+    </section>
+
+    <section class="card" id="yearCard">
+      <div class="list-head"><h2>Month by month</h2></div>
+      <p class="hint">What you logged, and the goal under it. Tap a month to open it.</p>
+      <div class="year-wrap" id="yearWrap"></div>
+    </section>
+
+    <section class="card" id="setupCard">
+      <div class="list-head"><h2>Salary and split</h2></div>
+      <div class="bg-setup">
+        <form id="salaryForm" class="bg-form" autocomplete="off">
+          <h3>Basic salary</h3>
+          <div id="salaryList" class="bg-salary-list"></div>
+          <label>New monthly salary <input id="salaryAmount" type="number" min="1" step="0.01" inputmode="decimal" required placeholder="e.g. 27000"></label>
+          <label>Starting <input id="salaryFrom" type="month" min="2027-01" max="2027-12" required></label>
+          <button type="submit" class="primary">Update salary</button>
+        </form>
+        <form id="splitForm" class="bg-form" autocomplete="off">
+          <h3>Split of your salary</h3>
+          <label>Needs % <input id="pctNeeds" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+          <label>Wants % <input id="pctWants" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+          <label>Savings % <input id="pctSavings" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
+          <p class="hint" id="splitHint"></p>
+          <button type="submit" class="primary">Save split</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="lib/icons.js?v=38dcb1d008"></script>
+  <script src="budget.js?v=38dcb1d008"></script>
+  <script src="lib/core.js?v=38dcb1d008"></script>
+  <script src="lib/merge.js?v=38dcb1d008"></script>
+  <script src="lib/account.js?v=38dcb1d008"></script>
+  <script src="lib/sync.js?v=38dcb1d008"></script>
+</body>
+</html>

@@ -21,7 +21,7 @@ test('first sync keeps entries from both devices', () => {
 test('a fresh device takes everything online', () => {
   const online = data(ex({ id: 'a', amount: 1 }), bills([{ id: 'b1' }]));
   const m = merge(null, data(null, null), online);
-  assert.deepEqual(m, { v: 1, ...online, loans: undefined, household: undefined });
+  assert.deepEqual(m, { v: 1, ...online, loans: undefined, household: undefined, budget: undefined });
 });
 
 test('tracker loans and payments merge as lists', () => {
@@ -69,4 +69,17 @@ test("Vlad's bills merge bills, charges and months from both devices", () => {
   assert.deepEqual(m.household.bills.map((b) => b.id), ['h1', 'h2']);
   assert.deepEqual(m.household.months, { 'h1:2026-12': { paid: true } });
   assert.deepEqual(m.household.charges.map((c) => c.id), ['c1']);
+});
+
+test('2027 budget merges salaries, months and the split; a starting salary on both devices stays one', () => {
+  const start = { id: 'start', from: '2027-01', amount: 27000 };
+  const local = { budget: { v: 1, needs: 50, wants: 20, savings: 30, salaries: [start], months: { '2027-01': { savings: 8100 } } } };
+  const remote = { budget: { v: 1, needs: 50, wants: 20, savings: 30, salaries: [start, { id: 'r', from: '2027-07', amount: 30000 }], months: { '2027-02': { needs: 13000 } } } };
+  const first = merge(null, local, remote);
+  assert.deepEqual(first.budget.salaries.map((s) => s.id), ['start', 'r']);
+  assert.deepEqual(Object.keys(first.budget.months).sort(), ['2027-01', '2027-02']);
+  const changed = { budget: { ...first.budget, needs: 60, wants: 10 } };
+  const later = merge(first, changed, first);
+  assert.equal(later.budget.needs, 60);
+  assert.equal(later.budget.wants, 10);
 });

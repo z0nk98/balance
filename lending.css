@@ -761,3 +761,54 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
   .hh-amount { width: 92px; }
   .hh-charges { padding-left: 0; }
 }
+
+/* ---- 2027 Budget ------------------------------------------------------- */
+.bg-hero { display: grid; gap: 12px; }
+.bg-year { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.bg-year > div { display: grid; gap: 2px; }
+.bg-salary { text-align: right; }
+.bg-year-pct { font-size: var(--fs-hero); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bg-salary-amt { font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
+.bg-year-bar { height: 10px; }
+.bg-goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; }
+.bg-goal { display: grid; gap: 8px; margin: 0; }
+.bg-goal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bg-goal-head h2 { margin: 0; font-size: var(--fs-lg); }
+.bg-goal-pct { font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
+.bg-goal-nums { margin: 0; font-variant-numeric: tabular-nums; }
+.bg-goal-status { margin: 0; font-weight: 600; font-size: var(--fs-sm); }
+.bg-goal .hint { margin: 0; }
+.bg-goal-status.good { color: #2f9e5b; }
+.bg-goal-status.bad, .bg-left.over, .bg-month .sub.over, #splitHint.over { color: var(--danger); }
+.bg-bar { position: relative; height: 10px; overflow: visible; }
+.bg-bar > .progress-fill { overflow: hidden; }
+.bg-bar > .progress-fill.over { background: var(--danger); }
+.bg-needs .bg-bar > .progress-fill:not(.over) { background: #3b82f6; }
+.bg-wants .bg-bar > .progress-fill:not(.over) { background: #c98a00; }
+.bg-savings .bg-bar > .progress-fill { background: #2f9e5b; }
+.bg-marker { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 2px; opacity: 0.8; }
+.bg-month { display: grid; gap: 10px; margin-top: 10px; }
+.bg-month-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.bg-month-main { display: grid; gap: 4px; min-width: 0; }
+.bg-month-row .bg-bar { height: 6px; }
+.bg-left { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+.bg-table { min-width: 520px; }
+.bg-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bg-table td.good > div:first-child { color: #2f9e5b; font-weight: 600; }
+.bg-table td.bad > div:first-child { color: var(--danger); font-weight: 600; }
+.bg-cell-goal { color: var(--muted); font-size: var(--fs-xs); }
+.bg-table .bg-total th, .bg-table .bg-total td { font-weight: 700; }
+.bg-setup { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.bg-form { display: grid; grid-template-columns: 1fr; gap: 10px; align-content: start; }
+.bg-form > * { grid-column: 1 / -1; }
+.bg-form h3 { margin: 0; font-size: var(--fs-md); }
+.bg-form button.primary { justify-self: start; }
+.bg-salary-list { display: grid; gap: 6px; }
+.bg-salary-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .bg-table { min-width: 460px; }
+  .bg-table th, .bg-table td { padding: 6px 4px; }
+  .bg-goals { grid-template-columns: 1fr; gap: 10px; }
+  .bg-setup { grid-template-columns: 1fr; }
+  .bg-salary { text-align: left; }
+}
