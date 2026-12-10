@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com">
   <title>2027 Budget</title>
-  <script src="lib/update.js?v=26397fa7ce"></script>
-  <script src="lib/theme.js?v=26397fa7ce"></script>
-  <script src="lib/privacy.js?v=26397fa7ce"></script>
-  <script src="lib/minibar.js?v=26397fa7ce"></script>
-  <script src="lib/motion.js?v=26397fa7ce"></script>
-  <link rel="stylesheet" href="style.css?v=26397fa7ce">
-  <link rel="stylesheet" href="lending.css?v=26397fa7ce">
-  <link rel="stylesheet" href="theme.css?v=26397fa7ce">
+  <script src="lib/update.js?v=a1c8bbebd8"></script>
+  <script src="lib/theme.js?v=a1c8bbebd8"></script>
+  <script src="lib/privacy.js?v=a1c8bbebd8"></script>
+  <script src="lib/minibar.js?v=a1c8bbebd8"></script>
+  <script src="lib/motion.js?v=a1c8bbebd8"></script>
+  <link rel="stylesheet" href="style.css?v=a1c8bbebd8">
+  <link rel="stylesheet" href="lending.css?v=a1c8bbebd8">
+  <link rel="stylesheet" href="theme.css?v=a1c8bbebd8">
 </head>
 <body>
   <header class="topbar">
@@ -40,7 +40,7 @@
           <span class="stat-sub" id="yearSub"></span>
         </div>
         <div class="bg-salary">
-          <span class="stat-label">Basic salary</span>
+          <span class="stat-label">Paycheck</span>
           <strong id="salaryNow" class="bg-salary-amt"></strong>
           <span class="stat-sub" id="salarySub"></span>
         </div>
@@ -63,6 +63,7 @@
         <h2 id="monthTitle"></h2>
         <span class="section-count" id="monthSalary"></span>
       </div>
+      <p class="hint" id="monthPaychecks"></p>
       <p class="hint">Type what went to each one this month. Your goal for the month is shown under each.</p>
       <div id="monthSummary"></div>
       <div id="monthRows" class="bg-month"></div>
@@ -76,17 +77,18 @@
     </section>
 
     <section class="card" id="setupCard">
-      <div class="list-head"><h2>Salary and split</h2></div>
+      <div class="list-head"><h2>Paycheck and split</h2></div>
       <div class="bg-setup">
         <form id="salaryForm" class="bg-form" autocomplete="off">
-          <h3>Basic salary</h3>
+          <h3>Paycheck</h3>
+          <p class="hint">What you receive each pay period: the 1st–15th and the 16th–end of the month.</p>
           <div id="salaryList" class="bg-salary-list"></div>
-          <label>New monthly salary <input id="salaryAmount" type="number" min="1" step="0.01" inputmode="decimal" required placeholder="e.g. 27000"></label>
-          <label>Starting <input id="salaryFrom" type="month" min="2027-01" max="2027-12" required></label>
-          <button type="submit" class="primary">Update salary</button>
+          <label>Amount per paycheck <input id="salaryAmount" type="number" min="1" step="0.01" inputmode="decimal" required placeholder="e.g. 13500"></label>
+          <label>Starting pay period <select id="salaryFrom" required></select></label>
+          <button type="submit" class="primary">Update paycheck</button>
         </form>
         <form id="splitForm" class="bg-form" autocomplete="off">
-          <h3>Split of your salary</h3>
+          <h3>Split of each paycheck</h3>
           <label>Needs % <input id="pctNeeds" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
           <label>Wants % <input id="pctWants" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
           <label>Savings % <input id="pctSavings" type="number" min="0" max="100" step="1" inputmode="numeric" required></label>
@@ -97,11 +99,11 @@
     </section>
   </main>
 
-  <script src="lib/icons.js?v=26397fa7ce"></script>
-  <script src="budget.js?v=26397fa7ce"></script>
-  <script src="lib/core.js?v=26397fa7ce"></script>
-  <script src="lib/merge.js?v=26397fa7ce"></script>
-  <script src="lib/account.js?v=26397fa7ce"></script>
-  <script src="lib/sync.js?v=26397fa7ce"></script>
+  <script src="lib/icons.js?v=a1c8bbebd8"></script>
+  <script src="budget.js?v=a1c8bbebd8"></script>
+  <script src="lib/core.js?v=a1c8bbebd8"></script>
+  <script src="lib/merge.js?v=a1c8bbebd8"></script>
+  <script src="lib/account.js?v=a1c8bbebd8"></script>
+  <script src="lib/sync.js?v=a1c8bbebd8"></script>
 </body>
 </html>

@@ -71,12 +71,12 @@ test("Vlad's bills merge bills, charges and months from both devices", () => {
   assert.deepEqual(m.household.charges.map((c) => c.id), ['c1']);
 });
 
-test('2027 budget merges salaries, months and the split; a starting salary on both devices stays one', () => {
-  const start = { id: 'start', from: '2027-01', amount: 27000 };
-  const local = { budget: { v: 1, needs: 50, wants: 20, savings: 30, salaries: [start], months: { '2027-01': { savings: 8100 } } } };
-  const remote = { budget: { v: 1, needs: 50, wants: 20, savings: 30, salaries: [start, { id: 'r', from: '2027-07', amount: 30000 }], months: { '2027-02': { needs: 13000 } } } };
+test('2027 budget merges paychecks, months and the split; a starting salary on both devices stays one', () => {
+  const start = { id: 'start', from: '2027-01-1', amount: 13500 };
+  const local = { budget: { v: 1, needs: 50, wants: 20, savings: 30, paychecks: [start], months: { '2027-01': { savings: 8100 } } } };
+  const remote = { budget: { v: 1, needs: 50, wants: 20, savings: 30, paychecks: [start, { id: 'r', from: '2027-07-2', amount: 15000 }], months: { '2027-02': { needs: 13000 } } } };
   const first = merge(null, local, remote);
-  assert.deepEqual(first.budget.salaries.map((s) => s.id), ['start', 'r']);
+  assert.deepEqual(first.budget.paychecks.map((s) => s.id), ['start', 'r']);
   assert.deepEqual(Object.keys(first.budget.months).sort(), ['2027-01', '2027-02']);
   const changed = { budget: { ...first.budget, needs: 60, wants: 10 } };
   const later = merge(first, changed, first);

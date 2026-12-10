@@ -146,7 +146,7 @@ A separate page for Vlad's monthly bills, kept apart from your own Spending (it 
 
 Your goal for 2027: split your basic salary into **needs** (50%), **wants** (20%) and **savings** (30%). The split can be changed, as long as it adds up to 100%.
 
-- **Salary**: starts at ₱27,000 a month from January. When it changes, add the new amount and the month it starts. Earlier months keep the old salary, and every goal updates.
+- **Paycheck**: what you receive per pay period. You're paid twice a month, for the 1st–15th and the 16th–end of the month; it starts at ₱13,500 per paycheck (₱27,000 a month). When it changes, add the new amount and the pay period it starts. Earlier pay periods keep the old amount, and every goal updates. Each month shows how much of each paycheck goes to needs, wants and savings.
 - **Each month**: type what went to needs, wants and savings. Each one shows its goal for the month and how much is left (or how much over).
 - **The year**: each goal shows how many percent of 2027's total you've reached, with a line marking where you should be by the end of the last full month. Savings say *ahead*, *on track* or *behind*; needs and wants say *under* or *over* budget. The top shows how much of 2027 has gone by.
 - **Summary**: how many percent of your salary you've spent (needs + wants) and saved so far in 2027, next to the goal split, with what's not logged yet. Each month shows the same for that month. A month that has just started counts once you log something in it.

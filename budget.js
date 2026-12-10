@@ -8,7 +8,11 @@
   //
   // state = {
   //   needs, wants, savings:  percentages of the salary,
-  //   salaries: [{ id, from: 'YYYY-MM', amount }]   (a raise starts a new one),
+  //   paychecks: [{ id, from: 'YYYY-MM-1' | 'YYYY-MM-2', amount }]
+  //              what you receive per paycheck, from a pay period on (a raise
+  //              or a change starts a new one). You're paid twice a month:
+  //              period 1 is the 1st–15th, period 2 the 16th–end of month,
+  //   salaries:  (older, a monthly salary; turned into paychecks on load)
   //   months:   { 'YYYY-MM': { needs?, wants?, savings? } }   (what you logged),
   // }
   const KEY = 'budget-2027:v1';
@@ -51,12 +55,32 @@
 
   // The starting salary has a fixed id so two devices starting fresh don't
   // each add one when they first sync.
-  const starter = () => ({ v: 1, needs: 50, wants: 20, savings: 30, salaries: [{ id: 'start', from: `${YEAR}-01`, amount: 27000 }], months: {} });
+  const starter = () => ({ v: 1, needs: 50, wants: 20, savings: 30, paychecks: [{ id: 'start', from: `${YEAR}-01-1`, amount: 13500 }], months: {} });
+
+  // The 24 pay periods of 2027: 'YYYY-MM-1' (1st–15th), 'YYYY-MM-2' (16th–end).
+  const PERIODS = MONTHS.flatMap((m) => [`${m}-1`, `${m}-2`]);
+  function periodLabel(p, withYear = true) {
+    const [y, m, half] = p.split('-').map(Number);
+    const last = new Date(y, m, 0).getDate();
+    const mon = new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'short' });
+    return `${mon} ${half === 1 ? '1–15' : `16–${last}`}${withYear ? `, ${y}` : ''}`;
+  }
+
+  // A monthly salary from before is turned into the same pay per paycheck.
+  function withPaychecks(s) {
+    if (Array.isArray(s.paychecks) && s.paychecks.length) return s;
+    const old = Array.isArray(s.salaries) ? s.salaries : [];
+    s.paychecks = old.length
+      ? old.map((x) => ({ id: x.id, from: `${x.from}-1`, amount: round(x.amount / 2) }))
+      : starter().paychecks;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not saved */ }
+    return s;
+  }
 
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return { ...starter(), ...JSON.parse(raw) };
+      if (raw) return withPaychecks({ v: 1, needs: 50, wants: 20, savings: 30, months: {}, ...JSON.parse(raw) });
     } catch { /* fall through */ }
     const s = starter();
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* not saved */ }
@@ -64,6 +88,7 @@
   }
 
   let state = load();
+  $('salaryFrom').replaceChildren(...PERIODS.map((p) => el('option', { value: p, textContent: periodLabel(p) })));
 
   function save(message) {
     try {
@@ -88,13 +113,15 @@
 
   // ---- Numbers ------------------------------------------------------------
 
-  // The salary in a month: the latest one that started by then.
-  function salaryFor(month) {
-    const list = [...state.salaries].sort((a, b) => a.from.localeCompare(b.from));
+  // The pay for a pay period: the latest paycheck amount that started by then.
+  function paycheckFor(period) {
+    const list = [...state.paychecks].sort((a, b) => a.from.localeCompare(b.from));
     let s = list[0] ? list[0].amount : 0;
-    for (const x of list) if (x.from <= month) s = x.amount;
+    for (const x of list) if (x.from <= period) s = x.amount;
     return s;
   }
+  // A month's salary: its two paychecks.
+  const salaryFor = (month) => round(paycheckFor(`${month}-1`) + paycheckFor(`${month}-2`));
   const goalFor = (key, month) => round(salaryFor(month) * (Number(state[key]) || 0) / 100);
   const logged = (key, month) => Number((state.months[month] || {})[key]) || 0;
 
@@ -152,8 +179,12 @@
       $('yearSub').textContent = `of the year gone · ${left} full month${left === 1 ? '' : 's'} left`;
     }
     $('yearBar').style.width = `${done * 100}%`;
-    $('salaryNow').textContent = money(salaryFor(viewMonth));
-    $('salarySub').textContent = `a month in ${shortMonth(viewMonth)} · ${state.needs}/${state.wants}/${state.savings} split`;
+    const p1 = paycheckFor(`${viewMonth}-1`);
+    const p2 = paycheckFor(`${viewMonth}-2`);
+    $('salaryNow').textContent = money(p1);
+    $('salarySub').textContent = p1 === p2
+      ? `per paycheck, twice a month · ${money(salaryFor(viewMonth))} in ${shortMonth(viewMonth)}`
+      : `${periodLabel(`${viewMonth}-1`, false)}, then ${money(p2)} ${periodLabel(`${viewMonth}-2`, false)} · ${money(salaryFor(viewMonth))} in ${shortMonth(viewMonth)}`;
   }
 
   function goalCard(g) {
@@ -252,12 +283,12 @@
   }
 
   function renderSetup() {
-    const list = [...state.salaries].sort((a, b) => a.from.localeCompare(b.from));
+    const list = [...state.paychecks].sort((a, b) => a.from.localeCompare(b.from));
     $('salaryList').replaceChildren(...list.map((s) => el('div', { className: 'bg-salary-item' }, [
-      el('span', { textContent: `${money(s.amount)} a month from ${monthLabel(s.from)}` }),
+      el('span', { textContent: `${money(s.amount)} per paycheck from ${periodLabel(s.from)}` }),
       list.length > 1 ? el('button', { type: 'button', className: 'icon-btn', textContent: '✕', title: 'Remove', onclick: () => {
-        if (!confirm(`Remove the ${money(s.amount)} salary from ${monthLabel(s.from)}?`)) return;
-        state.salaries = state.salaries.filter((x) => x.id !== s.id);
+        if (!confirm(`Remove the ${money(s.amount)} paycheck from ${periodLabel(s.from)}?`)) return;
+        state.paychecks = state.paychecks.filter((x) => x.id !== s.id);
         save('Salary removed');
         render();
       } }) : null,
@@ -272,7 +303,7 @@
 
   function splitHint() {
     const total = ['pctNeeds', 'pctWants', 'pctSavings'].reduce((t, id) => t + (Number($(id).value) || 0), 0);
-    $('splitHint').textContent = total === 100 ? `Adds up to 100% of ${money(salaryFor(viewMonth))}.` : `Adds up to ${total}%. It needs to be 100%.`;
+    $('splitHint').textContent = total === 100 ? `Adds up to 100% of each paycheck (${money(paycheckFor(`${viewMonth}-1`))}).` : `Adds up to ${total}%. It needs to be 100%.`;
     $('splitHint').classList.toggle('over', total !== 100);
   }
 
@@ -335,7 +366,15 @@
     $('monthSummary').replaceChildren(summaryOf([viewMonth]));
     $('goals').replaceChildren(...GOALS.map(goalCard));
     $('monthTitle').textContent = monthLabel(viewMonth);
-    $('monthSalary').textContent = `salary ${money(salaryFor(viewMonth))}`;
+    const a = paycheckFor(`${viewMonth}-1`);
+    const b = paycheckFor(`${viewMonth}-2`);
+    // The new-paycheck form starts at the month you're looking at.
+    if (!$('salaryAmount').value && !document.activeElement?.closest('#salaryForm')) $('salaryFrom').value = `${viewMonth}-1`;
+    $('monthSalary').textContent = `${money(a)} + ${money(b)} = ${money(salaryFor(viewMonth))}`;
+    const per = (n) => GOALS.map((g) => `${g.name.toLowerCase()} ${money(round(n * (Number(state[g.key]) || 0) / 100))}`).join(' · ');
+    $('monthPaychecks').textContent = a === b
+      ? `Each paycheck (${periodLabel(`${viewMonth}-1`, false)} and ${periodLabel(`${viewMonth}-2`, false)}): ${per(a)}`
+      : `${periodLabel(`${viewMonth}-1`, false)}: ${per(a)}. ${periodLabel(`${viewMonth}-2`, false)}: ${per(b)}`;
     $('monthRows').replaceChildren(...GOALS.map(monthRow));
     const left = round(salaryFor(viewMonth) - GOALS.reduce((t, g) => t + logged(g.key, viewMonth), 0));
     $('monthLeft').textContent = left >= 0 ? `Not logged yet this month: ${money(left)}` : `${money(-left)} more than your salary this month`;
@@ -350,13 +389,13 @@
     ev.preventDefault();
     const amount = round(Number($('salaryAmount').value));
     const from = $('salaryFrom').value;
-    if (!(amount > 0)) { alert('Enter your monthly salary.'); return; }
-    if (!MONTHS.includes(from)) { alert('Pick a month in 2027.'); return; }
-    const same = state.salaries.find((s) => s.from === from);
+    if (!(amount > 0)) { alert('Enter what you receive per paycheck.'); return; }
+    if (!PERIODS.includes(from)) { alert('Pick a pay period in 2027.'); return; }
+    const same = state.paychecks.find((s) => s.from === from);
     if (same) same.amount = amount;
-    else state.salaries.push({ id: newId(), from, amount });
+    else state.paychecks.push({ id: newId(), from, amount });
     $('salaryAmount').value = '';
-    save(`Salary ${money(amount)} from ${monthLabel(from, true)}`);
+    save(`Paycheck ${money(amount)} from ${periodLabel(from, false)}`);
     render();
   });
 
@@ -379,6 +418,5 @@
     if (ev.key === EXPENSES_KEY) render();
   });
 
-  $('salaryFrom').value = viewMonth;
   render();
 })();
