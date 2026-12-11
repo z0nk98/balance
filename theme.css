@@ -359,6 +359,9 @@ th, td { border-color: var(--border); }
   }
   .topbar nav a,
   .topbar nav button { padding: 10px 4px; text-align: center; font-size: var(--fs-sm); white-space: nowrap; }
+  /* Six tabs: a little tighter so every name fits on a phone. */
+  .topbar nav:has(> a:nth-child(6)) { gap: 4px; padding: 5px; }
+  .topbar nav:has(> a:nth-child(6)) a { padding: 10px 2px; font-size: var(--fs-xs); }
   body:has(.topbar nav) main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   body:has(.topbar nav) .save-status { bottom: calc(84px + env(safe-area-inset-bottom)); }
 

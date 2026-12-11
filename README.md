@@ -50,6 +50,7 @@ On phone screens the page links sit in a tab bar along the bottom, the header sc
 | `tracker.html` | You: **Spending**, your expenses: bills, loans and others (on this device; synced if you turn it on) |
 | `household.html` | You: **Vlad**, Vlad's monthly bills, fixed and variable (on this device; synced if you turn it on) |
 | `budget.html` | You: **Budget**, your 2027 budget goal: needs, wants and savings from your salary (on this device; synced if you turn it on) |
+| `inventory.html` | You: **Shop**, inventory for your small business: photos, cost, price and profit (on this device; synced if you turn it on) |
 | `lend.html` | You: **Lending**, money you lent to others. Needs your GitHub access key and passphrase |
 | `borrow.html` | Borrowers: enter their code to see what they owe |
 
@@ -151,6 +152,15 @@ Your goal for 2027: split your basic salary into **needs** (50%), **wants** (20%
 - **The year**: each goal shows how many percent of 2027's total you've reached, with a line marking where you should be by the end of the last full month. Savings say *ahead*, *on track* or *behind*; needs and wants say *under* or *over* budget. The top shows how much of 2027 has gone by.
 - **Summary**: how many percent of your salary you've spent (needs + wants) and saved so far in 2027, next to the goal split, with what's not logged yet. Each month shows the same for that month. A month that has just started counts once you log something in it.
 - *Month by month* lists every month: what you logged, with the goal under it.
+
+## Shop inventory
+
+A small inventory for your business (the **Shop** tab).
+
+- **Add an item** with a photo (take one or pick from your library), how many pieces you bought, the cost per piece (or the total you paid, and the cost per piece is worked out), and your selling price per piece. It shows the profit per piece and how much of the price is profit before you save.
+- Each item shows its cost, price, profit per piece, and how many are left. Tap **Sold 1** when you sell one; **⋯** has *Sold several*, *Add stock* (the cost per piece becomes the average), *Edit* and *Delete*. Every change can be undone from the message that pops up.
+- The totals show pieces in stock, what that stock cost you, the profit if it all sells, and the profit you've earned from sales so far. A sale keeps the price it sold at, so changing a price later doesn't change past profit.
+- Photos are shrunk on your device (to about 480 pixels) so they stay small enough to save and sync.
 
 ## Syncing expenses and bills across devices
 
