@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com">
   <title>Inventory</title>
-  <script src="lib/update.js?v=3a46003c8a"></script>
-  <script src="lib/theme.js?v=3a46003c8a"></script>
-  <script src="lib/privacy.js?v=3a46003c8a"></script>
-  <script src="lib/minibar.js?v=3a46003c8a"></script>
-  <script src="lib/motion.js?v=3a46003c8a"></script>
-  <link rel="stylesheet" href="style.css?v=3a46003c8a">
-  <link rel="stylesheet" href="lending.css?v=3a46003c8a">
-  <link rel="stylesheet" href="theme.css?v=3a46003c8a">
+  <script src="lib/update.js?v=0fdc0680af"></script>
+  <script src="lib/theme.js?v=0fdc0680af"></script>
+  <script src="lib/privacy.js?v=0fdc0680af"></script>
+  <script src="lib/minibar.js?v=0fdc0680af"></script>
+  <script src="lib/motion.js?v=0fdc0680af"></script>
+  <link rel="stylesheet" href="style.css?v=0fdc0680af">
+  <link rel="stylesheet" href="lending.css?v=0fdc0680af">
+  <link rel="stylesheet" href="theme.css?v=0fdc0680af">
 </head>
 <body>
   <header class="topbar">
@@ -80,17 +80,22 @@
       <p id="emptyMsg" class="empty" hidden>No items yet. Tap <strong>Add an item</strong> to add your first one with a photo.</p>
     </section>
 
+    <section class="card" id="shareCard">
+      <div class="list-head"><h2>Share with your sister</h2></div>
+      <div id="shareBody"></div>
+    </section>
+
     <section class="card" id="salesCard" hidden>
       <div class="list-head"><h2>Recent sales</h2></div>
       <div id="salesList" class="inv-sales"></div>
     </section>
   </main>
 
-  <script src="lib/icons.js?v=3a46003c8a"></script>
-  <script src="inventory.js?v=3a46003c8a"></script>
-  <script src="lib/core.js?v=3a46003c8a"></script>
-  <script src="lib/merge.js?v=3a46003c8a"></script>
-  <script src="lib/account.js?v=3a46003c8a"></script>
-  <script src="lib/sync.js?v=3a46003c8a"></script>
+  <script src="lib/icons.js?v=0fdc0680af"></script>
+  <script src="inventory.js?v=0fdc0680af"></script>
+  <script src="lib/core.js?v=0fdc0680af"></script>
+  <script src="lib/merge.js?v=0fdc0680af"></script>
+  <script src="lib/account.js?v=0fdc0680af"></script>
+  <script src="lib/shopsync.js?v=0fdc0680af"></script>
 </body>
 </html>

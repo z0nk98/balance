@@ -4,7 +4,7 @@
   // Inventory for the small business: each item with a photo, what a piece
   // cost, what it sells for, and the profit. Selling a piece records a sale
   // at that moment's price, so later price changes don't rewrite past profit.
-  // Saved on this device and synced like the other pages (lib/sync.js).
+  // Saved on this device; lib/shopsync.js shares it (e.g. with your sister).
   // Photos are shrunk on the device first so they stay small enough to sync.
   //
   // state = {
@@ -50,7 +50,7 @@
   function save(message, canUndo = false, before = null) {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
-      window.BalanceSync?.changed();
+      window.ShopSync?.changed();
     } catch {
       alert('Couldn’t save on this device: storage is full. Try a smaller photo or remove items you no longer sell.');
       state = load();
@@ -384,11 +384,20 @@
   $('sort').addEventListener('change', render);
   window.addEventListener('balance:amounts', () => { render(); preview(); });
   window.addEventListener('storage', (ev) => {
-    if (ev.key === KEY) { state = load(); render(); }
+    if (ev.key === KEY) {
+      state = load();
+      // Items arrived from the shared shop: close the add form if untouched.
+      if (state.items.length && !editingId && !$('itemName').value && autoOpened) { $('addWrap').open = false; autoOpened = false; }
+      render();
+    }
     if (ev.key === EXPENSES_KEY) render();
   });
 
   resetForm();
   render();
-  if (!state.items.length) $('addWrap').open = true;
+  // An empty shop opens the add form, unless the items are still on their way
+  // from a shared shop (her phone, or a shared one on a new device).
+  let autoOpened = false;
+  try { autoOpened = !state.items.length && !localStorage.getItem('balance:shop-key'); } catch { /* no storage */ }
+  if (autoOpened) $('addWrap').open = true;
 })();

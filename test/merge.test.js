@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { merge } = require('../lib/merge.js');
+const { merge, mergeShop } = require('../lib/merge.js');
 
 const ex = (...expenses) => ({ expenses, budget: null, currency: 'PHP' });
 const bills = (list, payments = {}) => ({ v: 1, bills: list, payments });
@@ -21,7 +21,7 @@ test('first sync keeps entries from both devices', () => {
 test('a fresh device takes everything online', () => {
   const online = data(ex({ id: 'a', amount: 1 }), bills([{ id: 'b1' }]));
   const m = merge(null, data(null, null), online);
-  assert.deepEqual(m, { v: 1, ...online, loans: undefined, household: undefined, budget: undefined, inventory: undefined });
+  assert.deepEqual(m, { v: 1, ...online, loans: undefined, household: undefined, budget: undefined, shopKey: undefined });
 });
 
 test('tracker loans and payments merge as lists', () => {
@@ -84,12 +84,17 @@ test('2027 budget merges paychecks, months and the split; a starting salary on b
   assert.equal(later.budget.wants, 10);
 });
 
+test('the shop key travels with your synced data', () => {
+  assert.equal(merge(null, { shopKey: 'abc' }, null).shopKey, 'abc');
+  assert.equal(merge({ shopKey: 'abc' }, { shopKey: 'abc' }, { shopKey: 'new' }).shopKey, 'new');
+});
+
 test('inventory merges items and sales from both devices', () => {
   const item = { id: 'i1', name: 'Candle', qty: 10, cost: 45, price: 89 };
   const base = { inventory: { v: 1, items: [item], sales: [] } };
   const local = { inventory: { v: 1, items: [item], sales: [{ id: 's1', itemId: 'i1', qty: 1, cost: 45, price: 89 }] } };
   const remote = { inventory: { v: 1, items: [item, { id: 'i2', name: 'Soap', qty: 5, cost: 20, price: 50 }], sales: [{ id: 's2', itemId: 'i1', qty: 2, cost: 45, price: 89 }] } };
-  const m = merge(base, local, remote);
+  const m = { inventory: mergeShop(base.inventory, local.inventory, remote.inventory) };
   assert.deepEqual(m.inventory.items.map((i) => i.id), ['i1', 'i2']);
   assert.deepEqual(m.inventory.sales.map((s) => s.id).sort(), ['s1', 's2']);
 });

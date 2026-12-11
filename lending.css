@@ -881,3 +881,13 @@ html.hide-amounts #budgetInput:not(:focus) { -webkit-text-security: disc; }
   .inv-sale { grid-template-columns: minmax(0, 1fr) auto auto; }
   .inv-sale .muted { display: none; }
 }
+/* Sharing the shop */
+.shop-steps { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
+.shop-steps strong { color: var(--text); font-weight: 600; }
+.shop-share-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.shop-share-form input { flex: 1 1 240px; width: auto; margin: 0; }
+.shop-link { display: grid; gap: 8px; margin-top: 12px; }
+.shop-link input { width: 100%; font-size: var(--fs-sm); }
+.shop-stop { margin-top: 14px; font-size: var(--fs-sm); }
+.shop-stop summary { cursor: pointer; color: var(--muted); }
+#shareBody .error { color: var(--danger); margin: 8px 0 0; }
