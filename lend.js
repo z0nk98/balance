@@ -454,9 +454,35 @@
     const paidCount = installments.filter((i) => i.remaining <= 0).length;
     const next = t.nextDue;
 
-    // Summary line: next payment, loans, progress.
+    // What's due next: every unpaid payment up to the end of the pay period
+    // (15th–29th or 30th–14th) of the next due date, overdue ones included,
+    // each with its loan and amount. Tap one to record it.
+    const owed = installments.filter((i) => i.remaining > 0).sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+    const period = owed.length ? Core.payPeriod(owed.find((i) => i.dueDate >= Core.todayISO())?.dueDate || owed[0].dueDate) : null;
+    const dueNow = period ? owed.filter((i) => i.dueDate <= period.end) : [];
+    const today = Core.todayISO();
+    const shortDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+    const dueBlock = dueNow.length ? el('div', { className: 'due-next' }, [
+      el('div', { className: 'due-next-head' }, [
+        el('span', { textContent: dueNow[0].dueDate < period.start ? `Due by ${shortDate(period.end)}` : `Due ${shortDate(period.start)}–${shortDate(period.end)}` }),
+        el('strong', { textContent: maskedMoney(dueNow.reduce((t, i) => t + i.remaining, 0)) }),
+      ]),
+      ...dueNow.map((i) => {
+        const late = i.dueDate < today;
+        const row = el('button', { type: 'button', className: `due-next-row${late ? ' is-late' : ''}`, title: `Record payment: ${i.note}`, onclick: () => recordPayment(i) }, [
+          el('span', { className: 'due-next-loan' }, [
+            el('span', { className: 'due-next-name', textContent: Core.loanName(i.note) }),
+            el('span', { className: 'due-next-meta', textContent: [i.provider, late ? `overdue since ${shortDate(i.dueDate)}` : shortDate(i.dueDate)].filter(Boolean).join(' · ') }),
+          ]),
+          el('span', { className: 'due-next-amt', textContent: maskedMoney(i.remaining) }),
+        ]);
+        return row;
+      }),
+    ]) : '';
+
+    // Summary line: loans, progress.
     const line = [
-      next ? `Next ${money(next.remaining)} · ${dateLabel(next.dueDate)}` : 'Nothing due',
+      next ? '' : 'Nothing due',
       `${active.length} loan${active.length === 1 ? '' : 's'}`,
       installments.length ? `${paidCount} of ${installments.length} paid` : '',
     ].filter(Boolean).join(' · ');
@@ -506,6 +532,7 @@
           el('h3', { textContent: b.name }),
           el('div', { className: 'sub', textContent: line }),
           el('div', { className: 'sub', textContent: reminders.length ? `Reminders: ${reminders.join(', ')}` : 'Reminders: off' }),
+          dueBlock,
         ]),
         el('div', { className: 'borrower-side' }, [
           el('div', { className: 'amt', textContent: t.remaining > 0 ? `${maskedMoney(t.remaining)} left` : '' }),
