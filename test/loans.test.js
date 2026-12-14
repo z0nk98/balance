@@ -236,3 +236,18 @@ test('payments made on time but logged later can go in each term\'s own month', 
   assert.equal(Loans.paidInMonth(st, '2026-11').amount, 0);
   assert.equal(Loans.summary(loanO, st.payments, '2026-11').termsPaid, 3);
 });
+
+test("this month's term isn't overdue until its due date has passed", () => {
+  const L = { ...loan, firstMonth: '2026-11', dueDay: 30 };
+  const s = Loans.summary(L, [{ id: 'a', loanId: L.id, month: '2026-11', terms: 1, amount: 1500 }], '2026-12', '2026-12-14');
+  assert.equal(s.behind, 1); // due by the end of December
+  assert.equal(s.late, 0); // but not before Dec 30
+  assert.equal(s.status, 'due');
+  const after = Loans.summary(L, [{ id: 'a', loanId: L.id, month: '2026-11', terms: 1, amount: 1500 }], '2026-12', '2026-12-31');
+  assert.equal(after.late, 1);
+  assert.equal(after.status, 'behind');
+  // No due day: due at the end of the month.
+  const noDay = Loans.summary({ ...L, dueDay: null }, [], '2026-12', '2026-12-14');
+  assert.equal(noDay.late, 1); // November's term is overdue
+  assert.equal(noDay.behind, 2);
+});

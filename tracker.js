@@ -9,6 +9,7 @@
   const MAX_BOXES = 60;
   const STATUS = {
     behind: 'overdue',
+    due: 'upcoming',
     'on-track': 'upcoming',
     ahead: 'paid',
     done: 'paid',
@@ -134,14 +135,15 @@
 
   function statusText(s) {
     if (s.status === 'done') return s.early ? 'Paid off early' : 'Paid off';
-    if (s.status === 'behind') return `Behind ${plural(s.behind, 'term')}`;
+    if (s.status === 'behind') return `Behind ${plural(s.late, 'term')}`;
+    if (s.status === 'due') return 'Due this month';
     if (s.status === 'ahead') return `Ahead ${plural(s.ahead, 'term')}`;
     return 'On track';
   }
 
   function termBoxes(loan, s) {
     if (loan.terms > MAX_BOXES) return '';
-    const dueByNow = s.termsPaid + s.behind;
+    const dueByNow = s.termsPaid + s.late; // past their due date
     const boxes = [];
     for (let t = 1; t <= loan.terms; t++) {
       let cls = 'term';
@@ -341,7 +343,7 @@
       loan.note,
     ].filter(Boolean).join(' · ');
     const next = s.nextTerm
-      ? `Next: term ${s.nextTerm} · ${monthLabel(s.nextMonth)}${s.behind > 0 ? ` · ${money(s.behind * loan.termAmount)} overdue` : ''}`
+      ? `Next: term ${s.nextTerm} · ${monthLabel(s.nextMonth)}${s.late > 0 ? ` · ${money(s.late * loan.termAmount)} overdue` : ''}`
       : `${s.early ? 'Paid off early' : 'Paid off'}${s.paidOffIn ? ` · last payment ${monthLabel(s.paidOffIn)}` : ''}${s.early ? ` (instead of ${monthLabel(s.lastMonth)})` : ''}`;
     const bar = el('div', { className: 'progress' }, [el('div', { className: 'progress-fill' })]);
     bar.querySelector('.progress-fill').style.width = `${Math.round((s.termsPaid / loan.terms) * 100)}%`;
@@ -372,7 +374,7 @@
         el('span', { textContent: `${money(s.paid)} paid · ${money(s.remaining)} left` }),
       ]),
       termBoxes(loan, s),
-      el('div', { className: `tracker-next${s.behind ? ' late' : ''}`, textContent: next }),
+      el('div', { className: `tracker-next${s.late ? ' late' : ''}`, textContent: next }),
       s.nextTerm
         ? (openPay.has(loan.id)
           ? paymentForm(loan, s)
@@ -1078,7 +1080,7 @@
     }
     return {
       amount: money(s.behind > 0 ? s.behind * loan.termAmount : loan.termAmount),
-      note: s.behind > 0 ? `${plural(s.behind, 'term')} overdue` : `term ${s.nextTerm} of ${loan.terms} · due ${dueOn(s.nextMonth, loan.dueDay)}`,
+      note: s.late > 0 ? `${plural(s.late, 'term')} overdue` : `term ${s.nextTerm} of ${loan.terms} · due ${dueOn(s.nextMonth, loan.dueDay)}`,
       badge: { text: statusText(s), cls: STATUS[s.status] },
     };
   }
@@ -1160,7 +1162,7 @@
     const picked = rows.filter(matches);
     const dueOrder = (a, b) =>
       // Behind first, then by the next month due.
-      (b.s.behind > 0) - (a.s.behind > 0) || String(a.s.nextMonth || '9999').localeCompare(String(b.s.nextMonth || '9999')) || byName(a, b);
+      ((b.s.late ?? b.s.behind) > 0) - ((a.s.late ?? a.s.behind) > 0) || (b.s.behind > 0) - (a.s.behind > 0) || String(a.s.nextMonth || '9999').localeCompare(String(b.s.nextMonth || '9999')) || byName(a, b);
     // Paid-off ones are kept in a collapsed archive, most recent first,
     // unless the Paid off filter is on: then they're the main list.
     const lastPaid = (r) => (r.s.history.length ? r.s.history[r.s.history.length - 1].month : '');
